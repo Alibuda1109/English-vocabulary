@@ -74,7 +74,6 @@
   </header>
 
   <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-5 pb-24">
-    <!-- 統計儀表板 -->
     <section class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-5">
       <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-stone-200/70 shadow-sm">
         <div class="flex items-center justify-between text-stone-500 text-xs font-medium mb-1"><span>總單字數</span><i class="fa-solid fa-layer-group text-indigo-400"></i></div>
@@ -102,7 +101,6 @@
       </div>
     </section>
 
-    <!-- 主分頁 -->
     <nav class="flex p-1 bg-stone-200/70 rounded-2xl mb-6 max-w-xl mx-auto">
       <button data-tab="bank" class="tab-btn flex-1 py-2.5 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-white text-indigo-600 shadow-sm cursor-pointer">
         <i class="fa-solid fa-book"></i> 單字庫
@@ -116,7 +114,6 @@
       </button>
     </nav>
 
-    <!-- TAB 1: 單字庫 -->
     <div id="tab-bank" class="space-y-5 animate-fade-in">
       <section class="bg-white rounded-2xl p-4 sm:p-5 border border-stone-200/80 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -167,7 +164,6 @@
       </div>
     </div>
 
-    <!-- TAB 2: 每日練習 -->
     <div id="tab-practice" class="hidden space-y-5 animate-fade-in">
       <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-3 rounded-2xl border border-stone-200/80 shadow-sm">
         <div class="flex flex-wrap gap-1.5 sm:gap-2">
@@ -190,7 +186,6 @@
         <button onclick="switchTab('bank')" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold cursor-pointer">去新增單字</button>
       </div>
 
-      <!-- 模式 A：翻轉字卡 -->
       <div id="flashcardArea" class="hidden max-w-2xl mx-auto space-y-5">
         <div class="flex items-center justify-between text-xs text-stone-500 px-1">
           <span id="fcProgress">待複習 0 / 0</span>
@@ -234,7 +229,6 @@
         </div>
       </div>
 
-      <!-- 模式 B：選擇題 -->
       <div id="quizArea" class="hidden max-w-2xl mx-auto">
         <div id="quizNotEnough" class="hidden bg-white rounded-3xl p-8 border border-stone-200 text-center">
           <p class="text-stone-600 text-sm mb-3">選擇題測驗至少需要 <strong>4 個單字</strong>。</p>
@@ -254,7 +248,6 @@
         </div>
       </div>
 
-      <!-- 模式 C：聽寫（純聽力 / 看繁中 / 看英文寫繁中） -->
       <div id="spellingArea" class="hidden max-w-2xl mx-auto">
         <div class="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200 shadow-sm space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-stone-500">
@@ -265,7 +258,6 @@
             </div>
             <span>本次 <strong id="spellingScoreText">答對 0 / 0</strong></span>
           </div>
-
           <div class="text-center space-y-3 py-2">
             <div id="spellingBadges" class="flex items-center justify-center gap-1.5 flex-wrap"></div>
             <div id="spellingPromptLabel" class="text-xs text-stone-400"></div>
@@ -277,7 +269,6 @@
             </div>
             <div id="spellingLetterHint" class="hidden font-mono text-sm tracking-widest text-amber-700 bg-amber-50/70 inline-block px-4 py-1.5 rounded-xl border border-amber-200/80"></div>
           </div>
-
           <form id="spellingForm" class="flex flex-col sm:flex-row gap-2.5">
             <input type="text" id="spellingInput" placeholder="輸入答案..." autocomplete="off" autocapitalize="none" spellcheck="false" class="flex-1 px-4 py-3 rounded-xl border border-stone-300 outline-none text-base bg-stone-50/50 focus:bg-white" />
             <button type="submit" id="spellingSubmitBtn" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm cursor-pointer">送出檢查</button>
@@ -286,7 +277,6 @@
         </div>
       </div>
 
-      <!-- 模式 D：填空練習 -->
       <div id="clozeArea" class="hidden max-w-2xl mx-auto">
         <div class="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200 shadow-sm space-y-5">
           <div class="flex items-center justify-between text-xs text-stone-500">
@@ -308,7 +298,6 @@
         </div>
       </div>
 
-      <!-- 模式 E：造句批改（AI 判別正確率 + 改良建議） -->
       <div id="sentenceArea" class="hidden max-w-2xl mx-auto">
         <div class="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200 shadow-sm space-y-5">
           <div class="flex items-center justify-between text-xs text-stone-500">
@@ -337,7 +326,6 @@
       </div>
     </div>
 
-    <!-- TAB 3: 學習分析 -->
     <div id="tab-analytics" class="hidden space-y-5 animate-fade-in">
       <section class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
         <div class="bg-white rounded-2xl p-4 border border-stone-200/70 shadow-sm"><div class="text-xs text-stone-500 mb-1">整體熟記率</div><div class="text-2xl font-bold text-emerald-600" id="anMasteryRate">0%</div><div class="text-[11px] text-stone-400 mt-0.5" id="anMasterySub">0 / 0 個單字</div></div>
@@ -357,7 +345,6 @@
     </div>
   </main>
 
-  <!-- 設定 Modal -->
   <div id="settingsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/50 backdrop-blur-sm">
     <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-stone-200 max-h-[90vh] overflow-y-auto animate-fade-in">
       <div class="flex items-center justify-between pb-4 border-b border-stone-100 mb-5">
@@ -402,7 +389,6 @@
     </div>
   </div>
 
-  <!-- 編輯單字 Modal -->
   <div id="editModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/50 backdrop-blur-sm">
     <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-stone-200 max-h-[90vh] overflow-y-auto animate-fade-in">
       <div class="flex items-center justify-between pb-3 border-b border-stone-100 mb-4">
@@ -447,15 +433,17 @@
     import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
     import { getFirestore, doc, getDoc, setDoc } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
 
-    const FIREBASE_CONFIG = {
-      apiKey: 'YOUR_FIREBASE_API_KEY',
-      authDomain: 'YOUR_PROJECT.firebaseapp.com',
-      projectId: 'YOUR_PROJECT_ID',
-      storageBucket: 'YOUR_PROJECT.appspot.com',
-      messagingSenderId: 'YOUR_SENDER_ID',
-      appId: 'YOUR_APP_ID'
+    const firebaseConfig = {
+      apiKey: "AIzaSyCjjwKhiNMAempxt4rUNfRaccPDO7aBWV8",
+      authDomain: "alibuda-school-vocabulary.firebaseapp.com",
+      projectId: "alibuda-school-vocabulary",
+      storageBucket: "alibuda-school-vocabulary.firebasestorage.app",
+      messagingSenderId: "632430341698",
+      appId: "1:632430341698:web:3b29ff3e1b31ffa44047db",
+      measurementId: "G-4C3EPFFYCH"
     };
-    const isFirebaseConfigured = Boolean(FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.startsWith('YOUR_'));
+
+    const isFirebaseConfigured = Boolean(firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith('YOUR_'));
     let auth = null, db = null;
     const provider = new GoogleAuthProvider();
 
@@ -463,7 +451,7 @@
       enabled: isFirebaseConfigured,
       currentUser: null,
       async signInGoogle() {
-        if (!isFirebaseConfigured || !auth) return window.showToast('請先填入 FIREBASE_CONFIG', 'warning');
+        if (!isFirebaseConfigured || !auth) return window.showToast('Firebase 尚未初始化', 'warning');
         try { await signInWithPopup(auth, provider); } catch (e) { window.showToast(`Google 登入失敗：${e.message}`, 'error'); }
       },
       async signOutGoogle() { if (auth) await signOut(auth); },
@@ -479,7 +467,7 @@
     };
 
     if (isFirebaseConfigured) {
-      const app = initializeApp(FIREBASE_CONFIG);
+      const app = initializeApp(firebaseConfig);
       auth = getAuth(app);
       db = getFirestore(app);
       onAuthStateChanged(auth, async (user) => {
@@ -516,7 +504,7 @@
     let expandedWordIds = new Set();
 
     let practiceMode = 'flashcard';
-    let dictationMode = 'audio_only'; // 'audio_only' | 'zh_to_en' | 'en_to_zh'
+    let dictationMode = 'audio_only';
 
     let fcQueue = [], fcAllMode = false, currentFcWord = null, isFcFlipped = false;
     let currentQuizWord = null, quizAnswered = false, quizCorrectCount = 0, quizTotalCount = 0;
@@ -598,7 +586,7 @@
         modalBtn.onclick = () => window.firebaseBridge.signOutGoogle();
       } else {
         label.textContent = 'Google 登入';
-        syncText.textContent = window.firebaseBridge?.enabled ? '本機模式（登入 Google 可跨裝置連動）' : '本機模式（尚未填入 Firebase 設定）';
+        syncText.textContent = window.firebaseBridge?.enabled ? '本機模式（登入 Google 可跨裝置連動）' : '本機模式';
         bannerText.textContent = '目前為本機模式';
         modalBtn.textContent = 'Google 登入';
         modalBtn.onclick = () => window.firebaseBridge.signInGoogle();
@@ -953,7 +941,6 @@
       persistAll(); renderWordList(); closeEditModal(); showToast('已更新單字資料', 'success');
     }
 
-    // 練習區
     function initPracticeView() {
       const empty = words.length === 0;
       document.getElementById('practiceEmpty').classList.toggle('hidden', !empty);
@@ -980,7 +967,6 @@
       else if (mode === 'sentence') pickSentenceTarget();
     }
 
-    // 翻轉字卡
     function initFlashcardSession() {
       fcQueue = fcAllMode ? [...words] : getDueWords().slice(0, Math.max(0, (settings.dailyGoal || 10) - getTodayDoneCount()));
       document.getElementById('fcAllModeBtn').textContent = fcAllMode ? '只複習今日待辦單字' : '切換為練習全部單字';
@@ -1017,7 +1003,6 @@
       showNextFlashcard();
     }
 
-    // 選擇題
     function initQuizSession() { const ok = words.length >= 4; document.getElementById('quizNotEnough').classList.toggle('hidden', ok); document.getElementById('quizCard').classList.toggle('hidden', !ok); if (ok) nextQuizQuestion(); }
     function nextQuizQuestion() {
       quizAnswered = false; currentQuizWord = words[Math.floor(Math.random() * words.length)];
@@ -1041,7 +1026,6 @@
       fb.innerHTML = `<span>${ok ? '答對了！' : `正確答案：${escapeHtml(currentQuizWord.word)}`}</span><button onclick="nextQuizQuestion()" class="px-3.5 py-1.5 rounded-xl bg-white text-xs font-semibold cursor-pointer">下一題 →</button>`;
     }
 
-    // 聽寫（純聽力 / 看繁中寫英文 / 看英文寫繁中）
     function setDictationMode(mode) {
       dictationMode = mode;
       document.querySelectorAll('.dict-mode-btn').forEach(b => {
@@ -1115,7 +1099,6 @@
       fb.innerHTML = `<div class="flex items-center justify-between"><span class="font-bold text-sm">${ok ? '正確！' : '再接再厲！'}</span><button onclick="nextSpellingQuestion()" class="px-3 py-1 rounded-xl bg-white text-xs font-semibold cursor-pointer">下一題 →</button></div><div class="text-xs font-mono">英文：<strong>${escapeHtml(currentSpellingWord.word)}</strong> ${escapeHtml(currentSpellingWord.phonetic || '')}</div><div class="flex flex-wrap">${defsText}</div>`;
     }
 
-    // 填空練習
     function nextClozeQuestion() {
       clozeAnswered = false;
       const w = words[Math.floor(Math.random() * words.length)];
@@ -1150,7 +1133,6 @@
       fb.innerHTML = `<div class="flex items-center justify-between"><span class="font-bold text-sm">${ok ? '填空正確！' : `正確答案：${escapeHtml(currentClozeItem.wordObj.word)}`}</span><button onclick="nextClozeQuestion()" class="px-3 py-1 rounded-xl bg-white text-xs font-semibold cursor-pointer">下一題 →</button></div><div class="text-xs text-stone-600">${escapeHtml(currentClozeItem.hint)}</div>`;
     }
 
-    // 造句批改
     function pickSentenceTarget() {
       currentSentenceWord = words[Math.floor(Math.random() * words.length)];
       document.getElementById('sentenceBadges').innerHTML = renderLevelBadgesHtml(currentSentenceWord);
@@ -1190,7 +1172,6 @@
       }
     }
 
-    // 學習分析
     function renderHorizontalBarList(id, items, total) {
       const el = document.getElementById(id);
       if (!total || !items.length) { el.innerHTML = `<div class="text-xs text-stone-400 text-center py-4">尚無資料</div>`; return; }
