@@ -44,7 +44,7 @@
     }
     .flashcard-inner.is-flipped { transform: rotateY(180deg); }
     .flashcard-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-    .flashcard-back { transform: rotateY(180deg); max-height: 460px; }
+    .flashcard-back { transform: rotateY(180deg); }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
     .animate-fade-in { animation: fadeIn 0.28s ease-out forwards; }
   </style>
@@ -87,7 +87,7 @@
   </header>
 
   <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-5 pb-24">
-    <!-- 7. 定期備份提醒橫幅 -->
+    <!-- 定期備份提醒橫幅 -->
     <div id="backupReminderBanner" class="hidden mb-4 p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200 text-xs sm:text-sm flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2">
         <i class="fa-solid fa-shield-halved text-amber-500"></i>
@@ -126,7 +126,7 @@
       </div>
     </section>
 
-    <!-- 3. 首頁月曆式學習熱力圖 -->
+    <!-- 首頁月曆式學習熱力圖 -->
     <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-stone-200/70 dark:border-slate-800 shadow-sm mb-5">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div class="flex items-center gap-2">
@@ -224,10 +224,10 @@
           <div class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0">
             <span class="text-xs text-stone-400 font-medium mr-1 shrink-0">分類：</span>
             <button data-group="date" class="group-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer bg-indigo-600 text-white shadow-sm">日期</button>
-            <button data-group="level" class="group-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 text-xs">程度</button>
-            <button data-group="letter" class="group-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 text-xs">A-Z</button>
-            <button data-group="category" class="group-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 text-xs">主題</button>
-            <button data-group="pos" class="group-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 text-xs">詞性</button>
+            <button data-group="level" class="group-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700">程度</button>
+            <button data-group="letter" class="group-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700">A-Z</button>
+            <button data-group="category" class="group-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700">主題</button>
+            <button data-group="pos" class="group-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700">詞性</button>
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -309,7 +309,7 @@
                 <button onclick="speakCurrentFc(settings.accent || 'en-US', 0.8)" class="px-3.5 py-1.5 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold cursor-pointer">0.8x 慢速</button>
               </div>
             </div>
-            <div class="flashcard-face flashcard-back absolute inset-0 bg-white dark:bg-slate-900 rounded-3xl border border-indigo-200 shadow-md p-6 sm:p-7 flex flex-col">
+            <div class="flashcard-face flashcard-back absolute inset-0 bg-white dark:bg-slate-900 rounded-3xl border border-indigo-200 shadow-md p-6 sm:p-7 flex flex-col min-h-[360px] max-h-[480px]">
               <div class="flex items-center justify-between border-b border-stone-100 dark:border-slate-800 pb-3 mb-3 shrink-0">
                 <span id="fcBackWord" class="text-xl font-bold"></span>
                 <span class="text-xs text-indigo-500 font-medium">點擊翻回正面</span>
@@ -395,7 +395,7 @@
         </div>
       </div>
 
-      <!-- 5. 配對消消樂 -->
+      <!-- 配對消消樂 -->
       <div id="matchingArea" class="hidden max-w-3xl mx-auto">
         <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-stone-200 dark:border-slate-800 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-stone-500">
@@ -475,7 +475,7 @@
     </div>
   </div>
 
-  <!-- 7. 匯入預覽 Modal -->
+  <!-- 匯入預覽 Modal -->
   <div id="importPreviewModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/50 backdrop-blur-sm">
     <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 shadow-2xl border border-stone-200 dark:border-slate-800 space-y-4">
       <h2 class="text-lg font-bold">JSON 匯入合併預覽</h2>
@@ -558,7 +558,7 @@
     </div>
   </div>
 
-  <!-- 編輯單字 Modal（含口訣、標籤、搭配詞、字根字首、全英簡易解釋） -->
+  <!-- 編輯單字 Modal -->
   <div id="editModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/50 backdrop-blur-sm">
     <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-stone-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between pb-3 border-b border-stone-100 dark:border-slate-800 mb-4">
@@ -695,9 +695,10 @@
 
     let currentTab = 'bank', currentGroupMode = 'date', bankFilter = 'all', expandedWordIds = new Set();
     let practiceMode = 'flashcard', dictationMode = 'audio_only', cachedVoices = [];
-    let pendingImportBatch = null, confirmResolver = null;const nowInit = new Date();
-let heatmapYear = nowInit.getFullYear();
-let heatmapMonth = nowInit.getMonth(); // 0 代表 1 月、11 代表 12 月;
+    let pendingImportBatch = null, confirmResolver = null;
+    const nowInit = new Date();
+    let heatmapYear = nowInit.getFullYear();
+    let heatmapMonth = nowInit.getMonth(); // 0 代表 1 月、11 代表 12 月
 
     let fcQueue = [], fcAllMode = false, currentFcWord = null, isFcFlipped = false;
     let currentQuizWord = null, quizAnswered = false, quizCorrectCount = 0, quizTotalCount = 0;
@@ -817,7 +818,7 @@ let heatmapMonth = nowInit.getMonth(); // 0 代表 1 月、11 代表 12 月;
       if (currentTab === 'analytics') renderAnalytics();
     }
 
-    // 7. 定期備份提醒
+    // 定期備份提醒
     function checkBackupReminder() {
       const banner = document.getElementById('backupReminderBanner');
       if (settings.backupInterval === 'off' || !words.length) return banner.classList.add('hidden');
@@ -834,7 +835,7 @@ let heatmapMonth = nowInit.getMonth(); // 0 代表 1 月、11 代表 12 月;
     }
     function dismissBackupReminder() { settings.backupDismissedAt = Date.now(); persistAll(); }
 
-    // 3. 學習熱力圖（月曆式）
+    // 學習熱力圖（月曆式）
     function shiftHeatmapMonth(delta) {
       const d = new Date(heatmapYear, heatmapMonth + delta, 1);
       heatmapYear = d.getFullYear();
@@ -913,7 +914,9 @@ let heatmapMonth = nowInit.getMonth(); // 0 代表 1 月、11 代表 12 月;
       if (infoEl) {
         infoEl.textContent = `${key}：${count > 0 ? `完成 ${count} 次練習` : '尚無練習紀錄'}`;
       }
-    }    function bindEvents() {
+    }
+
+    function bindEvents() {
       document.getElementById('darkModeBtn').addEventListener('click', () => { settings.darkMode = !settings.darkMode; applyAppearancePrefs(); persistAll(); });
       document.querySelectorAll('.font-size-btn').forEach(b => b.addEventListener('click', () => { settings.fontSize = b.dataset.font; applyAppearancePrefs(); persistAll(); }));
       document.getElementById('googleAuthBtn').addEventListener('click', () => window.firebaseBridge?.currentUser ? window.firebaseBridge.signOutGoogle() : window.firebaseBridge.signInGoogle());
@@ -946,7 +949,15 @@ let heatmapMonth = nowInit.getMonth(); // 0 代表 1 月、11 代表 12 月;
 
     function switchTab(tab) {
       currentTab = tab;
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('bg-white', b.dataset.tab === tab));
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        const active = b.dataset.tab === tab;
+        b.classList.toggle('bg-white', active);
+        b.classList.toggle('dark:bg-slate-900', active);
+        b.classList.toggle('text-indigo-600', active);
+        b.classList.toggle('shadow-sm', active);
+        b.classList.toggle('text-stone-600', !active);
+        b.classList.toggle('dark:text-slate-300', !active);
+      });
       document.getElementById('tab-bank').classList.toggle('hidden', tab !== 'bank');
       document.getElementById('tab-practice').classList.toggle('hidden', tab !== 'practice');
       document.getElementById('tab-analytics').classList.toggle('hidden', tab !== 'analytics');
@@ -1008,7 +1019,7 @@ let heatmapMonth = nowInit.getMonth(); // 0 代表 1 月、11 代表 12 月;
       if (fromReminder) showToast('已完成備份並重置提醒計數！', 'success');
     }
 
-    // 7. JSON 匯入預覽
+    // JSON 匯入預覽
     async function prepareImportPreview(event) {
       const files = Array.from(event.target.files || []);
       if (!files.length) return;
@@ -1039,6 +1050,7 @@ let heatmapMonth = nowInit.getMonth(); // 0 代表 1 月、11 代表 12 月;
     function cancelImportPreview() { pendingImportBatch = null; document.getElementById('importPreviewModal').classList.add('hidden'); }
     function confirmImportPreview() {
       if (!pendingImportBatch) return;
+      const addedCount = pendingImportBatch.toAdd.length;
       pendingImportBatch.toAdd.forEach(raw => words.push({
         ...raw, id: raw.id || ('w_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
         meanings: Array.isArray(raw.meanings) ? raw.meanings : [], tags: Array.isArray(raw.tags) ? raw.tags : [],
@@ -1047,7 +1059,7 @@ let heatmapMonth = nowInit.getMonth(); // 0 代表 1 月、11 代表 12 月;
         createdDate: raw.createdDate || getTodayStr(), nextReview: raw.nextReview || Date.now()
       }));
       for (const [day, c] of Object.entries(pendingImportBatch.historyMerge)) stats.dailyHistory[day] = Math.max(stats.dailyHistory[day] || 0, Number(c) || 0);
-      persistAll(); cancelImportPreview(); closeSettingsModal(); const addedCount = pendingImportBatch.toAdd.length;
+      persistAll(); cancelImportPreview(); closeSettingsModal();
       showToast(`已合併新增 ${addedCount} 筆！`, 'success');
     }
 
@@ -1174,7 +1186,7 @@ let heatmapMonth = nowInit.getMonth(); // 0 代表 1 月、11 代表 12 月;
       const targets = rawTargets.filter(t => !existing.has(t.toLowerCase()));
       const btn = document.getElementById('analyzeBtn'), status = document.getElementById('analyzeStatus'), stText = document.getElementById('analyzeStatusText');
       btn.disabled = true; status.classList.remove('hidden');
-      let added = 0;
+      let added = 0, lastErr = '';
 
       for (let i = 0; i < targets.length; i += 6) {
         const chunk = targets.slice(i, i + 6);
@@ -1209,14 +1221,24 @@ meanings:[{partOfSpeech,definition,usage,exampleEn,exampleZh}]`;
             };
             words.unshift(entry); expandedWordIds.add(entry.id); added++;
           });
-        } catch {}
+        } catch (err) {
+          lastErr = err?.message || '解析失敗';
+        }
       }
       settings.wordsSinceBackup = (settings.wordsSinceBackup || 0) + added;
-      persistAll(); btn.disabled = false; status.classList.add('hidden'); ta.value = '';
-      showToast(`新增 ${added} 個單字！`, 'success');
+      persistAll(); btn.disabled = false; status.classList.add('hidden');
+      if (added > 0) {
+        ta.value = '';
+        document.getElementById('batchCountHint').textContent = '已偵測：0 個單字';
+        showToast(`新增 ${added} 個單字！`, 'success');
+      } else if (lastErr) {
+        showToast(`新增失敗：${lastErr}`, 'error');
+      } else {
+        showToast('沒有新增任何單字（可能都已存在）', 'info');
+      }
     }
 
-    // 2. 語速與口音發音
+    // 語速與口音發音
     function speakText(text, targetLang = settings.accent || 'en-US', customRate = settings.rate || 1) {
       if (!('speechSynthesis' in window) || !text) return;
       window.speechSynthesis.cancel();
@@ -1491,7 +1513,7 @@ meanings:[{partOfSpeech,definition,usage,exampleEn,exampleZh}]`;
       fb.innerHTML = `<div class="flex justify-between items-center"><strong>${ok ? '填空正確！' : `答案：${escapeHtml(currentClozeItem.w.word)}`}</strong><button onclick="nextClozeQuestion()" class="px-3 py-1 rounded-xl bg-white text-xs cursor-pointer">下一題</button></div>`;
     }
 
-    // 5. 配對消消樂
+    // 配對消消樂
     function initMatchingGame() {
       const pool = [...getPracticePool()].sort(() => Math.random() - 0.5).slice(0, Math.min(8, Math.max(2, getPracticePool().length)));
       const count = Math.min(pool.length, 8);
