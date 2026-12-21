@@ -12,6 +12,7 @@
 
   <script>
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
@@ -30,7 +31,11 @@
            url('https://cdn.jsdelivr.net/gh/Chenyu-otf/chenyuluoyan_thin@main/ChenYuluoyan-Thin-Monospaced.ttf') format('truetype');
       font-display: swap;
     }
+    html.font-sm { font-size: 14px; }
+    html.font-md { font-size: 16px; }
+    html.font-lg { font-size: 18px; }
     body { background-color: #faf8f5; color: #1f2937; -webkit-tap-highlight-color: transparent; }
+    html.dark body { background-color: #0f172a; color: #e2e8f0; }
     .perspective { perspective: 1200px; }
     .flashcard-inner {
       position: relative; width: 100%; min-height: 360px;
@@ -39,33 +44,41 @@
     }
     .flashcard-inner.is-flipped { transform: rotateY(180deg); }
     .flashcard-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-    .flashcard-back { transform: rotateY(180deg); max-height: 440px; }
+    .flashcard-back { transform: rotateY(180deg); max-height: 460px; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
     .animate-fade-in { animation: fadeIn 0.28s ease-out forwards; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col font-sans selection:bg-indigo-100 selection:text-indigo-800">
 
-  <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-stone-200/80 shadow-sm">
+  <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/90 backdrop-blur-md border-b border-stone-200/80 dark:border-slate-800 shadow-sm">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600 text-white flex items-center justify-center shadow-sm shrink-0">
           <i class="fa-solid fa-book-open text-sm"></i>
         </div>
         <div class="truncate">
-          <h1 class="font-display text-xl sm:text-2xl font-bold tracking-wide text-stone-800 leading-none truncate">Alibuda School 英文單字救星</h1>
-          <p id="syncStatusText" class="text-[11px] text-stone-400 font-medium hidden sm:block mt-0.5">本機模式（登入 Google 可跨裝置連動）</p>
+          <h1 class="font-display text-xl sm:text-2xl font-bold tracking-wide text-stone-800 dark:text-slate-100 leading-none truncate">Alibuda School 英文單字救星</h1>
+          <p id="syncStatusText" class="text-[11px] text-stone-400 dark:text-slate-400 font-medium hidden sm:block mt-0.5">本機模式（登入 Google 可跨裝置連動）</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2 shrink-0">
-        <div id="streakBadge" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200/80 text-amber-700 text-xs font-semibold">
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="darkModeBtn" title="切換深色模式" class="w-9 h-9 rounded-xl bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 text-stone-700 dark:text-slate-200 flex items-center justify-center cursor-pointer">
+          <i id="darkModeIcon" class="fa-solid fa-moon text-sm"></i>
+        </button>
+        <div class="hidden md:flex items-center rounded-xl bg-stone-100 dark:bg-slate-800 p-0.5 text-xs">
+          <button data-font="sm" class="font-size-btn px-2 py-1 rounded-lg cursor-pointer">A-</button>
+          <button data-font="md" class="font-size-btn px-2 py-1 rounded-lg cursor-pointer bg-white dark:bg-slate-700 shadow-sm">A</button>
+          <button data-font="lg" class="font-size-btn px-2 py-1 rounded-lg cursor-pointer">A+</button>
+        </div>
+        <div id="streakBadge" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 dark:bg-amber-950/50 border border-amber-200/80 dark:border-amber-800 text-amber-700 dark:text-amber-300 text-xs font-semibold">
           <i class="fa-solid fa-fire text-amber-500"></i><span id="headerStreak">0</span> 天
         </div>
-        <button id="googleAuthBtn" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-stone-50 border border-stone-200 text-stone-700 text-xs sm:text-sm font-medium transition cursor-pointer">
+        <button id="googleAuthBtn" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white dark:bg-slate-800 hover:bg-stone-50 border border-stone-200 dark:border-slate-700 text-stone-700 dark:text-slate-200 text-xs sm:text-sm font-medium transition cursor-pointer">
           <i class="fa-brands fa-google text-rose-500"></i><span id="authBtnLabel">Google 登入</span>
         </button>
-        <button id="openSettingsBtn" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs sm:text-sm font-medium transition cursor-pointer">
+        <button id="openSettingsBtn" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 text-stone-700 dark:text-slate-200 text-xs sm:text-sm font-medium transition cursor-pointer">
           <i class="fa-solid fa-gear"></i><span class="hidden sm:inline">設定</span>
           <span id="apiKeyDot" class="w-2 h-2 rounded-full bg-rose-500"></span>
         </button>
@@ -74,182 +87,266 @@
   </header>
 
   <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-5 pb-24">
-    <section class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-5">
-      <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-stone-200/70 shadow-sm">
-        <div class="flex items-center justify-between text-stone-500 text-xs font-medium mb-1"><span>總單字數</span><i class="fa-solid fa-layer-group text-indigo-400"></i></div>
-        <div class="text-xl sm:text-2xl font-bold text-stone-800" id="statTotal">0</div>
+    <!-- 7. 定期備份提醒橫幅 -->
+    <div id="backupReminderBanner" class="hidden mb-4 p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200 text-xs sm:text-sm flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <i class="fa-solid fa-shield-halved text-amber-500"></i>
+        <span id="backupReminderText">建議匯出 JSON 備份，避免瀏覽器清除快取導致資料遺失。</span>
       </div>
-      <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-stone-200/70 shadow-sm">
-        <div class="flex items-center justify-between text-stone-500 text-xs font-medium mb-1"><span>待複習</span><i class="fa-solid fa-clock-rotate-left text-amber-500"></i></div>
-        <div class="text-xl sm:text-2xl font-bold text-amber-600" id="statDue">0</div>
+      <div class="flex items-center gap-2">
+        <button onclick="exportData(true)" class="px-3 py-1.5 rounded-lg bg-amber-600 text-white font-semibold cursor-pointer">立即匯出備份</button>
+        <button onclick="dismissBackupReminder()" class="px-2.5 py-1.5 rounded-lg bg-white/80 dark:bg-slate-800 text-stone-600 dark:text-slate-300 cursor-pointer">稍後再說</button>
       </div>
-      <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-stone-200/70 shadow-sm">
-        <div class="flex items-center justify-between text-stone-500 text-xs font-medium mb-1"><span>已熟記</span><i class="fa-solid fa-circle-check text-emerald-500"></i></div>
+    </div>
+
+    <section class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-4">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 sm:p-4 border border-stone-200/70 dark:border-slate-800 shadow-sm">
+        <div class="flex items-center justify-between text-stone-500 dark:text-slate-400 text-xs font-medium mb-1"><span>總單字數</span><i class="fa-solid fa-layer-group text-indigo-400"></i></div>
+        <div class="text-xl sm:text-2xl font-bold text-stone-800 dark:text-slate-100" id="statTotal">0</div>
+      </div>
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 sm:p-4 border border-stone-200/70 dark:border-slate-800 shadow-sm">
+        <div class="flex items-center justify-between text-stone-500 dark:text-slate-400 text-xs font-medium mb-1"><span>錯題本 / 大魔王</span><i class="fa-solid fa-skull-crossbones text-rose-500"></i></div>
+        <div class="text-xl sm:text-2xl font-bold text-rose-600"><span id="statWrong">0</span> <span class="text-xs font-normal text-stone-400">/ <span id="statBoss">0</span>★</span></div>
+      </div>
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 sm:p-4 border border-stone-200/70 dark:border-slate-800 shadow-sm">
+        <div class="flex items-center justify-between text-stone-500 dark:text-slate-400 text-xs font-medium mb-1"><span>已熟記</span><i class="fa-solid fa-circle-check text-emerald-500"></i></div>
         <div class="text-xl sm:text-2xl font-bold text-emerald-600" id="statMastered">0</div>
       </div>
-      <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-stone-200/70 shadow-sm">
-        <div class="flex items-center justify-between text-stone-500 text-xs font-medium mb-1"><span>今日進度</span><i class="fa-solid fa-bullseye text-indigo-500"></i></div>
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 sm:p-4 border border-stone-200/70 dark:border-slate-800 shadow-sm">
+        <div class="flex items-center justify-between text-stone-500 dark:text-slate-400 text-xs font-medium mb-1"><span>今日進度</span><i class="fa-solid fa-bullseye text-indigo-500"></i></div>
         <div>
           <div class="flex items-baseline justify-between mb-1.5">
             <span class="text-lg sm:text-xl font-bold text-indigo-600" id="statTodayDone">0</span>
             <span class="text-xs text-stone-400 font-medium">/ <span id="statDailyGoal">10</span> 個</span>
           </div>
-          <div class="w-full h-2 bg-stone-100 rounded-full overflow-hidden">
+          <div class="w-full h-2 bg-stone-100 dark:bg-slate-800 rounded-full overflow-hidden">
             <div id="todayProgressBar" class="h-full bg-gradient-to-r from-indigo-500 to-blue-500 rounded-full transition-all duration-300" style="width: 0%;"></div>
           </div>
         </div>
       </div>
     </section>
 
-    <nav class="flex p-1 bg-stone-200/70 rounded-2xl mb-6 max-w-xl mx-auto">
-      <button data-tab="bank" class="tab-btn flex-1 py-2.5 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-white text-indigo-600 shadow-sm cursor-pointer">
+    <!-- 3. 首頁月曆式學習熱力圖 -->
+    <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-stone-200/70 dark:border-slate-800 shadow-sm mb-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-calendar-days text-emerald-500"></i>
+          <h2 id="heatmapMonthTitle" class="text-sm font-bold text-stone-700 dark:text-slate-200">學習月曆</h2>
+          <span id="heatmapSummary" class="text-xs text-stone-400">本月 0 天有練習</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="shiftHeatmapMonth(-1)" class="px-2.5 py-1 rounded-lg bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 text-xs font-semibold cursor-pointer">
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+          <button type="button" onclick="resetHeatmapMonth()" class="px-2.5 py-1 rounded-lg bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 text-xs font-semibold cursor-pointer">
+            本月
+          </button>
+          <button type="button" onclick="shiftHeatmapMonth(1)" class="px-2.5 py-1 rounded-lg bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 text-xs font-semibold cursor-pointer">
+            <i class="fa-solid fa-chevron-right"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-semibold text-stone-400 mb-1.5">
+        <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
+      </div>
+      <div id="homeHeatmapGrid" class="grid grid-cols-7 gap-1.5"></div>
+
+      <div class="flex items-center justify-between gap-2 mt-3 text-[11px] text-stone-400">
+        <span id="heatmapSelectedInfo">點擊日期查看當日練習次數</span>
+        <div class="flex items-center gap-1.5">
+          <span>少</span>
+          <span class="w-3 h-3 rounded-sm bg-stone-100 dark:bg-slate-800 inline-block"></span>
+          <span class="w-3 h-3 rounded-sm bg-emerald-200 dark:bg-emerald-900/70 inline-block"></span>
+          <span class="w-3 h-3 rounded-sm bg-emerald-400 dark:bg-emerald-700 inline-block"></span>
+          <span class="w-3 h-3 rounded-sm bg-emerald-600 dark:bg-emerald-500 inline-block"></span>
+          <span>多</span>
+        </div>
+      </div>
+    </section>
+
+    <nav class="flex p-1 bg-stone-200/70 dark:bg-slate-800 rounded-2xl mb-6 max-w-xl mx-auto">
+      <button data-tab="bank" class="tab-btn flex-1 py-2.5 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-white dark:bg-slate-900 text-indigo-600 shadow-sm cursor-pointer">
         <i class="fa-solid fa-book"></i> 單字庫
       </button>
-      <button data-tab="practice" class="tab-btn flex-1 py-2.5 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 text-stone-600 hover:text-stone-800 cursor-pointer">
+      <button data-tab="practice" class="tab-btn flex-1 py-2.5 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 text-stone-600 dark:text-slate-300 cursor-pointer">
         <i class="fa-solid fa-graduation-cap"></i> 每日練習
-        <span id="practiceDuePill" class="hidden px-1.5 py-0.5 text-[10px] rounded-full bg-amber-500 text-white">0</span>
+        <span id="practiceDuePill" class="hidden px-1.5 py-0.5 text-[10px] rounded-full bg-rose-500 text-white">0</span>
       </button>
-      <button data-tab="analytics" class="tab-btn flex-1 py-2.5 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 text-stone-600 hover:text-stone-800 cursor-pointer">
+      <button data-tab="analytics" class="tab-btn flex-1 py-2.5 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 text-stone-600 dark:text-slate-300 cursor-pointer">
         <i class="fa-solid fa-chart-simple"></i> 學習分析
       </button>
     </nav>
 
+    <!-- 單字庫 -->
     <div id="tab-bank" class="space-y-5 animate-fade-in">
-      <section class="bg-white rounded-2xl p-4 sm:p-5 border border-stone-200/80 shadow-sm">
+      <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-stone-200/80 dark:border-slate-800 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <h2 class="text-sm font-bold text-stone-700 flex items-center gap-2">
+          <h2 class="text-sm font-bold text-stone-700 dark:text-slate-200 flex items-center gap-2">
             <i class="fa-solid fa-wand-magic-sparkles text-indigo-500"></i>
-            批次新增單字（Gemini AI 自動解析・一種意思一個顏色）
+            批次新增單字（含全英簡易解釋、搭配詞、字根字首與詞族）
           </h2>
-          <span class="text-xs text-stone-400">支援換行、逗號或分號分隔</span>
+          <button type="button" onclick="togglePosGuideModal()" class="text-xs px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-semibold cursor-pointer">
+            <i class="fa-solid fa-book-bookmark mr-1"></i>詞性代號對照表
+          </button>
         </div>
         <form id="addWordForm" class="space-y-2.5">
-          <textarea id="newWordInput" rows="3" placeholder="一次輸入多個單字或片語，例如：&#10;resilient, take off&#10;ambiguous" class="w-full px-4 py-3 rounded-xl border border-stone-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm sm:text-base bg-stone-50/50 focus:bg-white resize-y"></textarea>
+          <textarea id="newWordInput" rows="3" placeholder="一次輸入多個單字或片語（換行、逗號或分號分隔），例如：&#10;resilient, take off&#10;ambiguous" class="w-full px-4 py-3 rounded-xl border border-stone-300 dark:border-slate-700 outline-none text-sm sm:text-base bg-stone-50/50 dark:bg-slate-800 resize-y"></textarea>
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span id="batchCountHint" class="text-xs text-stone-400">已偵測：0 個單字</span>
-            <button type="submit" id="analyzeBtn" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white font-semibold text-sm shadow-sm transition flex items-center gap-2 cursor-pointer disabled:opacity-60">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="batchCountHint" class="text-xs text-stone-400">已偵測：0 個單字</span>
+              <input id="batchTagInput" type="text" placeholder="批次附加標籤（選填，如：段考範圍）" class="px-2.5 py-1.5 rounded-lg border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs" />
+            </div>
+            <button type="submit" id="analyzeBtn" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 text-white font-semibold text-sm shadow-sm transition flex items-center gap-2 cursor-pointer disabled:opacity-60">
               <i class="fa-solid fa-sparkles"></i><span>AI 批次分析並新增</span>
             </button>
           </div>
         </form>
         <div id="analyzeStatus" class="hidden mt-3 text-xs flex items-center gap-2 text-indigo-600 font-medium">
-          <i class="fa-solid fa-circle-notch fa-spin"></i><span id="analyzeStatusText">Gemini 正在解析單字...</span>
+          <i class="fa-solid fa-circle-notch fa-spin"></i><span id="analyzeStatusText">Gemini 正在批量解析單字...</span>
         </div>
         <div id="noKeyBanner" class="hidden mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-800 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div class="flex items-center gap-2"><i class="fa-solid fa-triangle-exclamation text-amber-500"></i><span>尚未設定 Gemini API Key，請先點擊右上角「設定」輸入你的金鑰。</span></div>
+          <div class="flex items-center gap-2">
+            <i class="fa-solid fa-triangle-exclamation text-amber-500"></i>
+            <span>尚未設定 Gemini API Key，請先到 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="underline font-bold text-indigo-700">Google AI Studio 取得</a>，再點擊「設定」填入。</span>
+          </div>
           <button type="button" onclick="openSettingsModal()" class="text-amber-700 underline font-semibold cursor-pointer shrink-0">前往設定 →</button>
         </div>
       </section>
 
-      <section class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div class="relative flex-1 max-w-sm">
-          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 text-sm"></i>
-          <input type="text" id="searchInput" placeholder="搜尋單字、中文意思、程度或分類..." class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-stone-200 bg-white focus:border-indigo-400 outline-none text-sm" />
+      <!-- 搜尋、快速篩選（錯題本 / 大魔王 / 標籤）與分類 -->
+      <section class="space-y-3">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="relative flex-1 max-w-sm">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 text-sm"></i>
+            <input type="text" id="searchInput" placeholder="搜尋單字、中文、全英解釋、標籤或口訣..." class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900 outline-none text-sm" />
+          </div>
+          <div class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0">
+            <span class="text-xs text-stone-400 font-medium mr-1 shrink-0">分類：</span>
+            <button data-group="date" class="group-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer bg-indigo-600 text-white shadow-sm">日期</button>
+            <button data-group="level" class="group-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 text-xs">程度</button>
+            <button data-group="letter" class="group-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 text-xs">A-Z</button>
+            <button data-group="category" class="group-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 text-xs">主題</button>
+            <button data-group="pos" class="group-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 text-xs">詞性</button>
+          </div>
         </div>
-        <div class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0">
-          <span class="text-xs text-stone-400 font-medium mr-1 shrink-0">分類方式：</span>
-          <button data-group="date" class="group-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer bg-indigo-600 text-white shadow-sm">新增日期</button>
-          <button data-group="level" class="group-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer bg-white text-stone-600 border border-stone-200">程度分級</button>
-          <button data-group="letter" class="group-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer bg-white text-stone-600 border border-stone-200">首字母 (A-Z)</button>
-          <button data-group="category" class="group-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer bg-white text-stone-600 border border-stone-200">意思分類</button>
-          <button data-group="pos" class="group-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer bg-white text-stone-600 border border-stone-200">詞性</button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="filterAllBtn" onclick="setBankFilter('all')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-800 text-white cursor-pointer">全部</button>
+          <button id="filterWrongBtn" onclick="setBankFilter('wrong')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 cursor-pointer"><i class="fa-solid fa-xmark mr-1"></i>自動錯題本</button>
+          <button id="filterBossBtn" onclick="setBankFilter('boss')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 cursor-pointer"><i class="fa-solid fa-star mr-1"></i>大魔王星號</button>
+          <button onclick="focusWrongDrill()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white cursor-pointer"><i class="fa-solid fa-bolt mr-1"></i>專攻答錯字</button>
+          <select id="tagFilterSelect" onchange="renderWordList()" class="px-3 py-1.5 rounded-xl text-xs border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900">
+            <option value="">全部標籤</option>
+          </select>
         </div>
       </section>
 
       <section id="wordListContainer" class="space-y-6"></section>
-      <div id="emptyState" class="hidden bg-white rounded-3xl p-10 sm:p-14 border border-dashed border-stone-300 text-center">
-        <div class="w-16 h-16 mx-auto rounded-2xl bg-indigo-50 text-indigo-500 flex items-center justify-center text-2xl mb-4"><i class="fa-solid fa-seedling"></i></div>
-        <h3 class="font-display text-2xl font-bold text-stone-800 mb-2">你的單字庫還是空的！</h3>
-        <p class="text-sm text-stone-500 max-w-md mx-auto">在上方批次輸入多個英文單字或片語，AI 會自動整理多義、標記不同顏色，並同步到你的 Google 帳號。</p>
+      <div id="emptyState" class="hidden bg-white dark:bg-slate-900 rounded-3xl p-10 border border-dashed border-stone-300 dark:border-slate-700 text-center">
+        <h3 class="font-display text-2xl font-bold mb-2">你的單字庫還是空的！</h3>
+        <p class="text-sm text-stone-500">在上方批次輸入單字，AI 會自動整理多義、全英簡易解釋、搭配詞與字根字首。</p>
       </div>
     </div>
 
+    <!-- 每日練習 -->
     <div id="tab-practice" class="hidden space-y-5 animate-fade-in">
-      <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-3 rounded-2xl border border-stone-200/80 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900 p-3 rounded-2xl border border-stone-200/80 dark:border-slate-800 shadow-sm">
         <div class="flex flex-wrap gap-1.5 sm:gap-2">
-          <button data-mode="flashcard" class="practice-mode-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer"><i class="fa-solid fa-clone mr-1"></i>翻轉字卡</button>
-          <button data-mode="quiz" class="practice-mode-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer"><i class="fa-solid fa-list-check mr-1"></i>選擇題</button>
-          <button data-mode="spelling" class="practice-mode-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer"><i class="fa-solid fa-keyboard mr-1"></i>聽寫</button>
-          <button data-mode="cloze" class="practice-mode-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer"><i class="fa-solid fa-pen-to-square mr-1"></i>填空</button>
-          <button data-mode="sentence" class="practice-mode-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer"><i class="fa-solid fa-feather-pointed mr-1"></i>造句批改</button>
+          <button data-mode="flashcard" class="practice-mode-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer">翻轉字卡</button>
+          <button data-mode="quiz" class="practice-mode-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer">選擇題</button>
+          <button data-mode="spelling" class="practice-mode-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer">聽寫</button>
+          <button data-mode="cloze" class="practice-mode-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer">填空</button>
+          <button data-mode="matching" class="practice-mode-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer">配對消消樂</button>
+          <button data-mode="sentence" class="practice-mode-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer">造句批改</button>
         </div>
-        <div class="text-xs text-stone-500 font-medium px-2">
-          今日：<span class="text-indigo-600 font-bold" id="practiceTodayDone">0</span>/<span id="practiceDailyGoal">10</span>
-          <span class="mx-1.5 text-stone-300">|</span>
-          連續：<span class="text-amber-600 font-bold" id="practiceStreak">0</span> 天
+        <div class="flex flex-wrap items-center gap-2 text-xs px-2">
+          <label class="flex items-center gap-1 cursor-pointer">
+            <input type="checkbox" id="wrongOnlyToggle" onchange="onPracticeScopeChange()" class="rounded" />
+            <span>專攻答錯字</span>
+          </label>
+          <select id="speechAccentSelect" onchange="saveSpeechPrefs()" class="px-2 py-1 rounded-lg border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+            <option value="en-US">美式發音</option>
+            <option value="en-GB">英式發音</option>
+          </select>
+          <select id="speechRateSelect" onchange="saveSpeechPrefs()" class="px-2 py-1 rounded-lg border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+            <option value="0.8">0.8x 慢速</option>
+            <option value="1" selected>1.0x 正常</option>
+            <option value="1.15">1.15x 稍快</option>
+          </select>
         </div>
       </div>
 
-      <div id="practiceEmpty" class="hidden bg-white rounded-3xl p-10 border border-dashed border-stone-300 text-center">
-        <h3 class="text-lg font-bold text-stone-800 mb-1">還沒有可以練習的單字</h3>
-        <p class="text-sm text-stone-500 mb-4">請先切換回「單字庫」新增至少一個單字。</p>
-        <button onclick="switchTab('bank')" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold cursor-pointer">去新增單字</button>
+      <div id="practiceEmpty" class="hidden bg-white dark:bg-slate-900 rounded-3xl p-10 border border-dashed border-stone-300 text-center">
+        <h3 id="practiceEmptyTitle" class="text-lg font-bold mb-1">還沒有符合條件的練習單字</h3>
+        <p class="text-sm text-stone-500 mb-4">可取消「專攻答錯字」或先去單字庫新增單字。</p>
       </div>
 
+      <!-- 翻轉字卡 -->
       <div id="flashcardArea" class="hidden max-w-2xl mx-auto space-y-5">
         <div class="flex items-center justify-between text-xs text-stone-500 px-1">
-          <span id="fcProgress">待複習 0 / 0</span>
-          <button id="fcAllModeBtn" class="text-indigo-600 hover:underline font-medium cursor-pointer">切換為練習全部單字</button>
+          <span id="fcProgress">剩餘 0 個</span>
+          <label class="flex items-center gap-1.5 cursor-pointer">
+            <input type="checkbox" id="autoSpeakFlipCheckbox" onchange="saveSpeechPrefs()" />
+            <span>翻卡自動發音</span>
+          </label>
         </div>
-        <div id="fcDoneCard" class="hidden bg-white rounded-3xl p-10 border border-stone-200 shadow-sm text-center">
-          <h3 class="font-display text-2xl font-bold text-stone-800 mb-2">今日複習任務完成！</h3>
-          <button id="fcReviewAgainBtn" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold cursor-pointer mt-3">自由複習全部單字</button>
+        <div id="fcDoneCard" class="hidden bg-white dark:bg-slate-900 rounded-3xl p-10 border border-stone-200 text-center">
+          <h3 class="font-display text-2xl font-bold mb-2">本輪複習完成！</h3>
+          <button onclick="fcAllMode=true;initFlashcardSession();" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold cursor-pointer mt-3">自由複習全部單字</button>
         </div>
         <div id="fcCardWrapper" class="perspective">
           <div id="flashcardInner" class="flashcard-inner cursor-pointer" onclick="flipFlashcard()">
-            <div class="flashcard-face bg-white rounded-3xl border border-stone-200/90 shadow-md p-8 sm:p-12 min-h-[360px] flex flex-col items-center justify-center text-center relative">
+            <div class="flashcard-face bg-white dark:bg-slate-900 rounded-3xl border border-stone-200 dark:border-slate-800 shadow-md p-8 sm:p-12 min-h-[360px] flex flex-col items-center justify-center text-center relative">
               <div class="absolute top-5 left-5 right-5 flex items-center justify-between gap-2 flex-wrap">
                 <span id="fcCategoryBadge" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-600"></span>
                 <div id="fcFrontLevelBadges" class="flex items-center gap-1.5 flex-wrap"></div>
               </div>
-              <div id="fcWord" class="text-4xl sm:text-5xl font-bold text-stone-800 tracking-tight mb-2 mt-4"></div>
+              <div id="fcWord" class="text-4xl sm:text-5xl font-bold tracking-tight mb-2 mt-4"></div>
               <div id="fcPhonetic" class="text-base text-stone-400 font-mono mb-6"></div>
               <div class="flex items-center gap-2" onclick="event.stopPropagation()">
-                <button onclick="speakCurrentFc('en-US')" class="px-3.5 py-1.5 rounded-full bg-stone-100 hover:bg-indigo-100 text-stone-600 text-xs font-semibold cursor-pointer">美音</button>
-                <button onclick="speakCurrentFc('en-GB')" class="px-3.5 py-1.5 rounded-full bg-stone-100 hover:bg-indigo-100 text-stone-600 text-xs font-semibold cursor-pointer">英音</button>
+                <button onclick="speakCurrentFc('en-US')" class="px-3.5 py-1.5 rounded-full bg-stone-100 dark:bg-slate-800 text-xs font-semibold cursor-pointer">美音</button>
+                <button onclick="speakCurrentFc('en-GB')" class="px-3.5 py-1.5 rounded-full bg-stone-100 dark:bg-slate-800 text-xs font-semibold cursor-pointer">英音</button>
+                <button onclick="speakCurrentFc(settings.accent || 'en-US', 0.8)" class="px-3.5 py-1.5 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold cursor-pointer">0.8x 慢速</button>
               </div>
             </div>
-            <div class="flashcard-face flashcard-back absolute inset-0 bg-white rounded-3xl border border-indigo-200 shadow-md p-6 sm:p-7 flex flex-col">
-              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-3 mb-3 shrink-0">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span id="fcBackWord" class="text-xl font-bold text-stone-800"></span>
-                  <span id="fcBackPhonetic" class="text-xs text-stone-400 font-mono"></span>
-                </div>
+            <div class="flashcard-face flashcard-back absolute inset-0 bg-white dark:bg-slate-900 rounded-3xl border border-indigo-200 shadow-md p-6 sm:p-7 flex flex-col">
+              <div class="flex items-center justify-between border-b border-stone-100 dark:border-slate-800 pb-3 mb-3 shrink-0">
+                <span id="fcBackWord" class="text-xl font-bold"></span>
                 <span class="text-xs text-indigo-500 font-medium">點擊翻回正面</span>
               </div>
-              <div id="fcBackLevelBadges" class="flex flex-wrap items-center gap-1.5 mb-3 shrink-0"></div>
-              <div id="fcBackContent" class="space-y-2.5 text-sm text-stone-700 text-left flex-1 overflow-y-auto pr-1"></div>
+              <div id="fcBackContent" class="space-y-2.5 text-sm text-left flex-1 overflow-y-auto pr-1"></div>
             </div>
           </div>
         </div>
         <div id="fcRatingButtons" class="grid grid-cols-3 gap-3 mt-4">
-          <button onclick="rateFlashcard(0)" class="py-3 px-2 rounded-2xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-semibold text-xs sm:text-sm cursor-pointer">忘記了</button>
-          <button onclick="rateFlashcard(1)" class="py-3 px-2 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-700 font-semibold text-xs sm:text-sm cursor-pointer">有點模糊</button>
-          <button onclick="rateFlashcard(2)" class="py-3 px-2 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 font-semibold text-xs sm:text-sm cursor-pointer">熟記了</button>
+          <button onclick="rateFlashcard(0)" class="py-3 px-2 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 font-semibold text-xs sm:text-sm cursor-pointer">忘記了</button>
+          <button onclick="rateFlashcard(1)" class="py-3 px-2 rounded-2xl bg-amber-50 border border-amber-200 text-amber-700 font-semibold text-xs sm:text-sm cursor-pointer">有點模糊</button>
+          <button onclick="rateFlashcard(2)" class="py-3 px-2 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 font-semibold text-xs sm:text-sm cursor-pointer">熟記了</button>
         </div>
       </div>
 
+      <!-- 選擇題 -->
       <div id="quizArea" class="hidden max-w-2xl mx-auto">
-        <div id="quizNotEnough" class="hidden bg-white rounded-3xl p-8 border border-stone-200 text-center">
-          <p class="text-stone-600 text-sm mb-3">選擇題測驗至少需要 <strong>4 個單字</strong>。</p>
-          <button onclick="switchTab('bank')" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold cursor-pointer">前往新增單字</button>
+        <div id="quizNotEnough" class="hidden bg-white dark:bg-slate-900 rounded-3xl p-8 border border-stone-200 text-center">
+          <p class="text-sm">選擇題至少需要 <strong>4 個單字</strong>。</p>
         </div>
-        <div id="quizCard" class="hidden bg-white rounded-3xl p-6 sm:p-8 border border-stone-200 shadow-sm space-y-6">
+        <div id="quizCard" class="hidden bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-stone-200 dark:border-slate-800 shadow-sm space-y-6">
           <div class="flex items-center justify-between text-xs text-stone-500">
             <span>本次測驗 <strong id="quizScoreText">答對 0 / 0</strong></span>
             <button onclick="nextQuizQuestion()" class="text-indigo-600 hover:underline font-medium cursor-pointer">換一題</button>
           </div>
           <div class="text-center py-4">
-            <div id="quizWord" class="text-4xl font-bold text-stone-800 mb-2"></div>
-            <button id="quizSpeakBtn" class="px-3 py-1 rounded-full bg-stone-100 hover:bg-indigo-100 text-stone-600 text-xs font-medium cursor-pointer"><i class="fa-solid fa-volume-high mr-1"></i> 聽發音</button>
+            <div id="quizWord" class="text-4xl font-bold mb-2"></div>
+            <button onclick="if(currentQuizWord) speakText(currentQuizWord.word)" class="px-3 py-1 rounded-full bg-stone-100 dark:bg-slate-800 text-xs font-medium cursor-pointer"><i class="fa-solid fa-volume-high mr-1"></i> 聽發音</button>
           </div>
           <div id="quizOptions" class="grid grid-cols-1 gap-2.5"></div>
           <div id="quizFeedback" class="hidden p-4 rounded-2xl text-sm flex items-center justify-between gap-3"></div>
         </div>
       </div>
 
+      <!-- 聽寫 -->
       <div id="spellingArea" class="hidden max-w-2xl mx-auto">
-        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200 shadow-sm space-y-5">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-stone-200 dark:border-slate-800 shadow-sm space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-stone-500">
             <div class="flex flex-wrap gap-1.5">
               <button data-dict-mode="audio_only" class="dict-mode-btn px-3 py-1.5 rounded-lg font-semibold cursor-pointer">純聽力</button>
@@ -259,129 +356,200 @@
             <span>本次 <strong id="spellingScoreText">答對 0 / 0</strong></span>
           </div>
           <div class="text-center space-y-3 py-2">
-            <div id="spellingBadges" class="flex items-center justify-center gap-1.5 flex-wrap"></div>
             <div id="spellingPromptLabel" class="text-xs text-stone-400"></div>
-            <div id="spellingMeaningHint" class="text-xl sm:text-2xl font-bold text-stone-800 px-4"></div>
-            <div class="flex items-center justify-center gap-2 pt-1">
-              <button type="button" onclick="speakCurrentSpelling('en-US')" class="px-4 py-2 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold cursor-pointer">播放美音</button>
-              <button type="button" onclick="speakCurrentSpelling('en-GB')" class="px-4 py-2 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold cursor-pointer">播放英音</button>
-              <button type="button" id="spellingHintBtn" onclick="toggleSpellingLetterHint()" class="px-3.5 py-2 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-semibold cursor-pointer">提示</button>
+            <div id="spellingMeaningHint" class="text-xl sm:text-2xl font-bold px-4"></div>
+            <div class="flex items-center justify-center gap-2 pt-1 flex-wrap">
+              <button type="button" onclick="speakCurrentSpelling('en-US', settings.rate)" class="px-3.5 py-2 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold cursor-pointer">美音</button>
+              <button type="button" onclick="speakCurrentSpelling('en-GB', settings.rate)" class="px-3.5 py-2 rounded-full bg-stone-100 dark:bg-slate-800 text-xs font-semibold cursor-pointer">英音</button>
+              <button type="button" onclick="speakCurrentSpelling(settings.accent || 'en-US', 0.8)" class="px-3.5 py-2 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold cursor-pointer">0.8x 慢速</button>
+              <button type="button" onclick="toggleSpellingLetterHint()" class="px-3.5 py-2 rounded-full bg-amber-50 text-amber-700 text-xs font-semibold cursor-pointer">提示</button>
             </div>
-            <div id="spellingLetterHint" class="hidden font-mono text-sm tracking-widest text-amber-700 bg-amber-50/70 inline-block px-4 py-1.5 rounded-xl border border-amber-200/80"></div>
+            <div id="spellingLetterHint" class="hidden font-mono text-sm tracking-widest text-amber-700 bg-amber-50 inline-block px-4 py-1.5 rounded-xl"></div>
           </div>
           <form id="spellingForm" class="flex flex-col sm:flex-row gap-2.5">
-            <input type="text" id="spellingInput" placeholder="輸入答案..." autocomplete="off" autocapitalize="none" spellcheck="false" class="flex-1 px-4 py-3 rounded-xl border border-stone-300 outline-none text-base bg-stone-50/50 focus:bg-white" />
-            <button type="submit" id="spellingSubmitBtn" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm cursor-pointer">送出檢查</button>
+            <input type="text" id="spellingInput" placeholder="輸入答案..." autocomplete="off" class="flex-1 px-4 py-3 rounded-xl border border-stone-300 dark:border-slate-700 bg-stone-50/50 dark:bg-slate-800 text-base" />
+            <button type="submit" id="spellingSubmitBtn" class="px-6 py-3 rounded-xl bg-indigo-600 text-white font-semibold text-sm cursor-pointer">送出檢查</button>
           </form>
           <div id="spellingFeedback" class="hidden p-4 rounded-2xl space-y-2 border"></div>
         </div>
       </div>
 
+      <!-- 填空 -->
       <div id="clozeArea" class="hidden max-w-2xl mx-auto">
-        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200 shadow-sm space-y-5">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-stone-200 dark:border-slate-800 shadow-sm space-y-5">
           <div class="flex items-center justify-between text-xs text-stone-500">
             <span>本次填空 <strong id="clozeScoreText">答對 0 / 0</strong></span>
             <button type="button" onclick="nextClozeQuestion()" class="text-indigo-600 hover:underline font-medium cursor-pointer">換一題</button>
           </div>
           <div class="text-center space-y-3 py-2">
-            <div id="clozeBadges" class="flex items-center justify-center gap-1.5 flex-wrap"></div>
-            <div id="clozeSentence" class="text-lg sm:text-xl font-semibold text-stone-800 leading-relaxed px-2"></div>
+            <div id="clozeSentence" class="text-lg sm:text-xl font-semibold leading-relaxed px-2"></div>
             <div id="clozeTranslation" class="text-sm text-stone-500"></div>
-            <button type="button" onclick="toggleClozeHint()" class="px-3.5 py-1.5 rounded-full bg-amber-50 text-amber-700 text-xs font-semibold cursor-pointer">顯示中文意思提示</button>
+            <button type="button" onclick="document.getElementById('clozeHintBox').classList.toggle('hidden')" class="px-3.5 py-1.5 rounded-full bg-amber-50 text-amber-700 text-xs font-semibold cursor-pointer">顯示中文提示</button>
             <div id="clozeHintBox" class="hidden text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 inline-block"></div>
           </div>
           <form id="clozeForm" class="flex flex-col sm:flex-row gap-2.5">
-            <input type="text" id="clozeInput" placeholder="填入空格中的英文單字或片語..." autocomplete="off" autocapitalize="none" spellcheck="false" class="flex-1 px-4 py-3 rounded-xl border border-stone-300 outline-none text-base font-mono bg-stone-50/50 focus:bg-white" />
-            <button type="submit" id="clozeSubmitBtn" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm cursor-pointer">送出填空</button>
+            <input type="text" id="clozeInput" placeholder="填入空格中的英文單字或片語..." autocomplete="off" class="flex-1 px-4 py-3 rounded-xl border border-stone-300 dark:border-slate-700 bg-stone-50/50 dark:bg-slate-800 text-base font-mono" />
+            <button type="submit" id="clozeSubmitBtn" class="px-6 py-3 rounded-xl bg-indigo-600 text-white font-semibold text-sm cursor-pointer">送出填空</button>
           </form>
           <div id="clozeFeedback" class="hidden p-4 rounded-2xl space-y-2 border"></div>
         </div>
       </div>
 
+      <!-- 5. 配對消消樂 -->
+      <div id="matchingArea" class="hidden max-w-3xl mx-auto">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-stone-200 dark:border-slate-800 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-stone-500">
+            <span>配對消消樂（剩餘 <strong id="matchRemaining">0</strong> 組・步數 <strong id="matchMoves">0</strong>）</span>
+            <button onclick="initMatchingGame()" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white font-semibold cursor-pointer">重新洗牌（6～8組）</button>
+          </div>
+          <div id="matchGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+          <div id="matchDoneBanner" class="hidden p-4 rounded-2xl bg-emerald-50 text-emerald-800 text-sm text-center font-semibold">
+            太棒了！全部配對完成！<button onclick="initMatchingGame()" class="ml-3 px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs cursor-pointer">再玩一局</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 造句批改 -->
       <div id="sentenceArea" class="hidden max-w-2xl mx-auto">
-        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200 shadow-sm space-y-5">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-stone-200 dark:border-slate-800 shadow-sm space-y-5">
           <div class="flex items-center justify-between text-xs text-stone-500">
             <span>已批改 <strong id="sentenceCountText">0 句</strong></span>
             <button type="button" onclick="pickSentenceTarget()" class="text-indigo-600 hover:underline font-medium cursor-pointer">換一個單字</button>
           </div>
           <div class="text-center space-y-2">
-            <div id="sentenceBadges" class="flex items-center justify-center gap-1.5 flex-wrap"></div>
             <div class="text-xs text-stone-400">請用以下單字造一個英文句子：</div>
-            <div id="sentenceTargetWord" class="text-3xl sm:text-4xl font-bold text-stone-800"></div>
+            <div id="sentenceTargetWord" class="text-3xl sm:text-4xl font-bold"></div>
             <div id="sentenceMeanings" class="flex flex-wrap justify-center gap-1.5 pt-1"></div>
           </div>
           <form id="sentenceForm" class="space-y-3">
-            <textarea id="sentenceInput" rows="3" placeholder="在這裡輸入你的英文造句..." class="w-full px-4 py-3 rounded-xl border border-stone-300 focus:border-indigo-500 outline-none text-sm sm:text-base bg-stone-50/50 focus:bg-white resize-y"></textarea>
+            <textarea id="sentenceInput" rows="3" placeholder="在這裡輸入你的英文造句..." class="w-full px-4 py-3 rounded-xl border border-stone-300 dark:border-slate-700 bg-stone-50/50 dark:bg-slate-800 text-sm sm:text-base resize-y"></textarea>
             <div class="flex justify-end">
-              <button type="submit" id="sentenceSubmitBtn" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 text-white font-semibold text-sm cursor-pointer disabled:opacity-60">
-                <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i>請 AI 批改並教我怎麼改
-              </button>
+              <button type="submit" id="sentenceSubmitBtn" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 text-white font-semibold text-sm cursor-pointer">請 AI 批改並教我怎麼改</button>
             </div>
           </form>
-          <div id="sentenceStatus" class="hidden text-xs text-indigo-600 font-medium flex items-center gap-2">
-            <i class="fa-solid fa-circle-notch fa-spin"></i><span>Gemini 正在評估正確率與改寫建議...</span>
-          </div>
+          <div id="sentenceStatus" class="hidden text-xs text-indigo-600 font-medium"><i class="fa-solid fa-circle-notch fa-spin mr-1"></i>Gemini 正在批改...</div>
           <div id="sentenceFeedback" class="hidden p-5 rounded-2xl border border-indigo-200 bg-indigo-50/40 space-y-3 text-sm"></div>
         </div>
       </div>
     </div>
 
+    <!-- 學習分析 -->
     <div id="tab-analytics" class="hidden space-y-5 animate-fade-in">
       <section class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-        <div class="bg-white rounded-2xl p-4 border border-stone-200/70 shadow-sm"><div class="text-xs text-stone-500 mb-1">整體熟記率</div><div class="text-2xl font-bold text-emerald-600" id="anMasteryRate">0%</div><div class="text-[11px] text-stone-400 mt-0.5" id="anMasterySub">0 / 0 個單字</div></div>
-        <div class="bg-white rounded-2xl p-4 border border-stone-200/70 shadow-sm"><div class="text-xs text-stone-500 mb-1">選擇題答對率</div><div class="text-2xl font-bold text-blue-600" id="anQuizRate">--</div><div class="text-[11px] text-stone-400 mt-0.5" id="anQuizSub">尚未測驗</div></div>
-        <div class="bg-white rounded-2xl p-4 border border-stone-200/70 shadow-sm"><div class="text-xs text-stone-500 mb-1">聽寫／填空正確率</div><div class="text-2xl font-bold text-indigo-600" id="anSpellingRate">--</div><div class="text-[11px] text-stone-400 mt-0.5" id="anSpellingSub">尚未測驗</div></div>
-        <div class="bg-white rounded-2xl p-4 border border-stone-200/70 shadow-sm"><div class="text-xs text-stone-500 mb-1">累計練習次數</div><div class="text-2xl font-bold text-amber-600" id="anTotalPractices">0</div><div class="text-[11px] text-stone-400 mt-0.5" id="anStreakSub">連續 0 天</div></div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-stone-200/70 dark:border-slate-800"><div class="text-xs text-stone-500 mb-1">整體熟記率</div><div class="text-2xl font-bold text-emerald-600" id="anMasteryRate">0%</div><div class="text-[11px] text-stone-400 mt-0.5" id="anMasterySub">0 / 0</div></div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-stone-200/70 dark:border-slate-800"><div class="text-xs text-stone-500 mb-1">選擇題答對率</div><div class="text-2xl font-bold text-blue-600" id="anQuizRate">--</div><div class="text-[11px] text-stone-400 mt-0.5" id="anQuizSub">尚未測驗</div></div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-stone-200/70 dark:border-slate-800"><div class="text-xs text-stone-500 mb-1">聽寫／填空正確率</div><div class="text-2xl font-bold text-indigo-600" id="anSpellingRate">--</div><div class="text-[11px] text-stone-400 mt-0.5" id="anSpellingSub">尚未測驗</div></div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-stone-200/70 dark:border-slate-800"><div class="text-xs text-stone-500 mb-1">累計練習次數</div><div class="text-2xl font-bold text-amber-600" id="anTotalPractices">0</div><div class="text-[11px] text-stone-400 mt-0.5" id="anStreakSub">連續 0 天</div></div>
       </section>
-      <section class="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-sm">
-        <div class="flex items-center justify-between mb-4"><h2 class="text-sm font-bold text-stone-700">近 7 天每日學習數量</h2><span class="text-xs text-stone-400">目標：<strong id="anGoalLabel" class="text-indigo-600">10</strong> 個</span></div>
+      <section class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-stone-200/80 dark:border-slate-800">
+        <div class="flex items-center justify-between mb-4"><h2 class="text-sm font-bold">近 7 天每日學習數量</h2><span class="text-xs text-stone-400">目標：<strong id="anGoalLabel" class="text-indigo-600">10</strong> 個</span></div>
         <div id="anWeeklyChart" class="relative h-48 pt-6 pb-2 flex items-end justify-between gap-2 sm:gap-4 border-b border-stone-200"></div>
       </section>
       <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-sm"><h2 class="text-sm font-bold text-stone-700 mb-4">台灣學制程度分布</h2><div id="anTwLevelChart" class="space-y-3"></div></div>
-        <div class="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-sm"><h2 class="text-sm font-bold text-stone-700 mb-4">GEPT 全民英檢對照分布</h2><div id="anGeptLevelChart" class="space-y-3"></div></div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-stone-200/80 dark:border-slate-800"><h2 class="text-sm font-bold mb-4">台灣學制程度分布</h2><div id="anTwLevelChart" class="space-y-3"></div></div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-stone-200/80 dark:border-slate-800"><h2 class="text-sm font-bold mb-4">GEPT 全民英檢對照分布</h2><div id="anGeptLevelChart" class="space-y-3"></div></div>
       </section>
-      <section class="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-sm"><h2 class="text-sm font-bold text-stone-700 mb-4">常見主題分類分布</h2><div id="anCategoryChart" class="space-y-3"></div></section>
     </div>
   </main>
 
-  <div id="settingsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/50 backdrop-blur-sm">
-    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-stone-200 max-h-[90vh] overflow-y-auto animate-fade-in">
-      <div class="flex items-center justify-between pb-4 border-b border-stone-100 mb-5">
-        <h2 class="text-lg font-bold text-stone-800">帳號、API Key 與備份設定</h2>
-        <button onclick="closeSettingsModal()" class="w-8 h-8 rounded-full hover:bg-stone-100 text-stone-400 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+  <!-- 詞性對照表 Modal -->
+  <div id="posGuideModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/50 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-stone-200 dark:border-slate-800 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-stone-100 dark:border-slate-800 mb-4">
+        <h2 class="text-lg font-bold">詞性代號中英對照表</h2>
+        <button onclick="togglePosGuideModal()" class="w-8 h-8 rounded-full hover:bg-stone-100 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
       </div>
-      <div id="accountBanner" class="mb-4 p-3 rounded-xl bg-stone-50 border border-stone-200 text-xs flex items-center justify-between gap-2">
-        <span id="accountBannerText" class="text-stone-600">目前為本機模式</span>
+      <table class="w-full text-left text-xs sm:text-sm border-collapse">
+        <thead><tr class="border-b border-stone-200 text-stone-500"><th class="py-2 pr-2">代號</th><th class="py-2 pr-2">英文全稱</th><th class="py-2">中文意思</th></tr></thead>
+        <tbody class="divide-y divide-stone-100 dark:divide-slate-800">
+          <tr><td class="py-2 font-mono font-bold text-indigo-600">n.</td><td>Noun</td><td>名詞</td></tr>
+          <tr><td class="py-2 font-mono font-bold text-emerald-600">v. / vt. / vi.</td><td>Verb (Transitive / Intransitive)</td><td>動詞（及物／不及物）</td></tr>
+          <tr><td class="py-2 font-mono font-bold text-amber-600">adj.</td><td>Adjective</td><td>形容詞</td></tr>
+          <tr><td class="py-2 font-mono font-bold text-rose-600">adv.</td><td>Adverb</td><td>副詞</td></tr>
+          <tr><td class="py-2 font-mono font-bold text-sky-600">prep.</td><td>Preposition</td><td>介系詞</td></tr>
+          <tr><td class="py-2 font-mono font-bold text-violet-600">conj.</td><td>Conjunction</td><td>連接詞</td></tr>
+          <tr><td class="py-2 font-mono font-bold text-stone-500">pron. / art. / int.</td><td>Pronoun / Article / Interjection</td><td>代名詞／冠詞／感嘆詞</td></tr>
+          <tr><td class="py-2 font-mono font-bold text-indigo-600">phr.</td><td>Phrase</td><td>片語</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 7. 匯入預覽 Modal -->
+  <div id="importPreviewModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/50 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 shadow-2xl border border-stone-200 dark:border-slate-800 space-y-4">
+      <h2 class="text-lg font-bold">JSON 匯入合併預覽</h2>
+      <div id="importPreviewBody" class="text-sm space-y-1.5 text-stone-600 dark:text-slate-300"></div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="cancelImportPreview()" class="px-4 py-2 rounded-xl bg-stone-100 dark:bg-slate-800 text-xs font-semibold cursor-pointer">取消</button>
+        <button onclick="confirmImportPreview()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold cursor-pointer">確認合併匯入</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 設定 Modal -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/50 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-stone-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-4 border-b border-stone-100 dark:border-slate-800 mb-5">
+        <h2 class="text-lg font-bold">帳號、API Key 與備份設定</h2>
+        <button onclick="closeSettingsModal()" class="w-8 h-8 rounded-full hover:bg-stone-100 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="accountBanner" class="mb-4 p-3 rounded-xl bg-stone-50 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 text-xs flex items-center justify-between gap-2">
+        <span id="accountBannerText">目前為本機模式</span>
         <button id="modalAuthActionBtn" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold cursor-pointer shrink-0">Google 登入</button>
       </div>
       <div class="space-y-4 mb-6">
         <div>
-          <label class="block text-xs font-bold text-stone-700 mb-1.5">此帳號專屬 Gemini API Key</label>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="block text-xs font-bold">此帳號專屬 Gemini API Key</label>
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-xs text-indigo-600 hover:underline font-semibold">
+              <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>取得 API Key
+            </a>
+          </div>
           <div class="flex gap-2">
-            <input type="password" id="apiKeyInput" placeholder="貼上你的 AIza... 金鑰" class="flex-1 px-3.5 py-2.5 rounded-xl border border-stone-300 outline-none text-sm font-mono" />
-            <button type="button" onclick="toggleApiKeyVisibility()" class="px-3 rounded-xl border border-stone-200 text-stone-500 cursor-pointer"><i id="apiKeyEyeIcon" class="fa-regular fa-eye"></i></button>
+            <input type="password" id="apiKeyInput" placeholder="貼上你的 AIza... 金鑰" class="flex-1 px-3.5 py-2.5 rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-mono" />
+            <button type="button" onclick="toggleApiKeyVisibility()" class="px-3 rounded-xl border border-stone-200 dark:border-slate-700 cursor-pointer"><i id="apiKeyEyeIcon" class="fa-regular fa-eye"></i></button>
           </div>
         </div>
-        <div>
-          <label class="block text-xs font-bold text-stone-700 mb-1.5">Gemini 模型名稱</label>
-          <select id="modelSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 outline-none text-sm bg-white">
-            <option value="gemini-3.8-flash">gemini-3.8-flash</option>
-            <option value="gemini-2.5-flash">gemini-2.5-flash</option>
-            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
-          </select>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold mb-1.5">Gemini 模型</label>
+            <select id="modelSelect" class="w-full px-3 py-2.5 rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm">
+              <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+              <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+              <option value="gemini-3.8-flash">gemini-3.8-flash</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1.5">每日目標（1～100）</label>
+            <input type="number" id="dailyGoalInput" min="1" max="100" value="10" class="w-full px-3 py-2.5 rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+          </div>
         </div>
-        <div>
-          <label class="block text-xs font-bold text-stone-700 mb-1.5">每日學習目標（1～100 個）</label>
-          <input type="number" id="dailyGoalInput" min="1" max="100" value="10" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 outline-none text-sm" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold mb-1.5">定期備份提醒</label>
+            <select id="backupIntervalSelect" class="w-full px-3 py-2.5 rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm">
+              <option value="words_20">每新增 20 個字</option>
+              <option value="weekly">每週提醒一次</option>
+              <option value="off">關閉提醒</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1.5">字體大小</label>
+            <select id="fontSizeSelect" class="w-full px-3 py-2.5 rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm">
+              <option value="sm">小（適合電腦密集）</option>
+              <option value="md">中（預設）</option>
+              <option value="lg">大（適合手機閱讀）</option>
+            </select>
+          </div>
         </div>
         <button onclick="saveSettings()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm cursor-pointer">儲存設定並同步</button>
       </div>
-      <div class="pt-5 border-t border-stone-100 space-y-3">
+      <div class="pt-5 border-t border-stone-100 dark:border-slate-800 space-y-3">
         <div class="grid grid-cols-2 gap-3">
-          <button onclick="exportData()" class="py-2.5 px-3 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold text-xs cursor-pointer">匯出備份檔</button>
-          <label class="py-2.5 px-3 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold text-xs text-center cursor-pointer">
-            匯入還原<input type="file" id="importFileInput" accept=".json" class="hidden" onchange="importData(event)" />
+          <button onclick="exportData(false)" class="py-2.5 px-3 rounded-xl bg-stone-100 dark:bg-slate-800 font-semibold text-xs cursor-pointer">匯出備份檔</button>
+          <label class="py-2.5 px-3 rounded-xl bg-indigo-50 text-indigo-700 font-semibold text-xs text-center cursor-pointer border border-indigo-200">
+            匯入預覽合併（可多選）<input type="file" id="importFileInput" accept=".json" multiple class="hidden" onchange="prepareImportPreview(event)" />
           </label>
         </div>
         <button onclick="openClearConfirm()" class="w-full py-2 rounded-xl text-rose-600 hover:bg-rose-50 text-xs font-medium cursor-pointer">清空目前帳號單字資料</button>
@@ -389,40 +557,45 @@
     </div>
   </div>
 
+  <!-- 編輯單字 Modal（含口訣、標籤、搭配詞、字根字首、全英簡易解釋） -->
   <div id="editModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/50 backdrop-blur-sm">
-    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-stone-200 max-h-[90vh] overflow-y-auto animate-fade-in">
-      <div class="flex items-center justify-between pb-3 border-b border-stone-100 mb-4">
-        <h2 class="text-lg font-bold text-stone-800">編輯單字資訊</h2>
-        <button onclick="closeEditModal()" class="w-8 h-8 rounded-full hover:bg-stone-100 text-stone-400 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-stone-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-stone-100 dark:border-slate-800 mb-4">
+        <h2 class="text-lg font-bold">編輯單字資訊</h2>
+        <button onclick="closeEditModal()" class="w-8 h-8 rounded-full hover:bg-stone-100 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <input type="hidden" id="editWordId" />
-      <div class="space-y-3">
+      <div class="space-y-3 text-sm">
         <div class="grid grid-cols-2 gap-3">
-          <div><label class="block text-xs font-semibold text-stone-600 mb-1">英文單字</label><input id="editWordText" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm" /></div>
-          <div><label class="block text-xs font-semibold text-stone-600 mb-1">音標</label><input id="editPhonetic" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm font-mono" /></div>
+          <div><label class="block text-xs font-semibold mb-1">英文單字</label><input id="editWordText" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-slate-700 bg-transparent" /></div>
+          <div><label class="block text-xs font-semibold mb-1">音標</label><input id="editPhonetic" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-slate-700 bg-transparent font-mono" /></div>
         </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div><label class="block text-xs font-semibold text-stone-600 mb-1">台灣學制程度</label><select id="editTwLevel" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm bg-white"><option value="未分級">未分級</option><option value="國小">國小</option><option value="國中">國中</option><option value="高中">高中</option><option value="大學進階">大學進階</option></select></div>
-          <div><label class="block text-xs font-semibold text-stone-600 mb-1">GEPT 程度對照</label><select id="editGeptLevel" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm bg-white"><option value="未分級">未分級</option><option value="GEPT 初級">GEPT 初級</option><option value="GEPT 中級">GEPT 中級</option><option value="GEPT 中高級">GEPT 中高級</option><option value="GEPT 高級">GEPT 高級</option></select></div>
+        <div><label class="block text-xs font-semibold mb-1">全英簡易解釋（Simple English）</label><input id="editSimpleDef" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-slate-700 bg-transparent" /></div>
+        <div><label class="block text-xs font-semibold mb-1">個人口訣／聯想筆記</label><textarea id="editMnemonic" rows="2" placeholder="例如：諧音、生活畫面..." class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-slate-700 bg-transparent"></textarea></div>
+        <div><label class="block text-xs font-semibold mb-1">自訂標籤（逗號分隔）</label><input id="editTags" placeholder="段考範圍, 常忘記的動詞" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-slate-700 bg-transparent" /></div>
+        <div><label class="block text-xs font-semibold mb-1">常見搭配詞（逗號分隔）</label><input id="editCollocations" placeholder="take off, rely on" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-slate-700 bg-transparent" /></div>
+        <div class="grid grid-cols-3 gap-2">
+          <div><label class="block text-xs font-semibold mb-1">字首 Prefix</label><input id="editPrefix" class="w-full px-2.5 py-1.5 rounded-xl border border-stone-300 dark:border-slate-700 bg-transparent font-mono text-xs" /></div>
+          <div><label class="block text-xs font-semibold mb-1">字根 Root</label><input id="editRoot" class="w-full px-2.5 py-1.5 rounded-xl border border-stone-300 dark:border-slate-700 bg-transparent font-mono text-xs" /></div>
+          <div><label class="block text-xs font-semibold mb-1">字尾 Suffix</label><input id="editSuffix" class="w-full px-2.5 py-1.5 rounded-xl border border-stone-300 dark:border-slate-700 bg-transparent font-mono text-xs" /></div>
         </div>
-        <div><label class="block text-xs font-semibold text-stone-600 mb-1">意思分類</label><input id="editCategory" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm" /></div>
-        <div><label class="block text-xs font-semibold text-stone-600 mb-1">文法與延伸</label><textarea id="editGrammar" rows="3" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm"></textarea></div>
-        <div id="editMeaningsList" class="space-y-3 pt-2"></div>
+        <div><label class="block text-xs font-semibold mb-1">詞族衍生（逗號分隔）</label><input id="editWordFamily" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-slate-700 bg-transparent" /></div>
+        <div id="editMeaningsList" class="space-y-2 pt-2"></div>
       </div>
-      <div class="flex justify-end gap-2 mt-5 pt-4 border-t border-stone-100">
-        <button onclick="closeEditModal()" class="px-4 py-2 rounded-xl bg-stone-100 text-stone-600 text-sm font-semibold cursor-pointer">取消</button>
-        <button onclick="saveEditedWord()" class="px-5 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold cursor-pointer">儲存變更</button>
+      <div class="flex justify-end gap-2 mt-5 pt-4 border-t border-stone-100 dark:border-slate-800">
+        <button onclick="closeEditModal()" class="px-4 py-2 rounded-xl bg-stone-100 dark:bg-slate-800 text-xs font-semibold cursor-pointer">取消</button>
+        <button onclick="saveEditedWord()" class="px-5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold cursor-pointer">儲存變更</button>
       </div>
     </div>
   </div>
 
   <div id="toastContainer" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 pointer-events-none"></div>
   <div id="confirmModal" class="hidden fixed inset-0 z-[70] flex items-center justify-center p-4 bg-stone-900/50 backdrop-blur-sm">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-stone-200 animate-fade-in">
-      <h3 id="confirmTitle" class="text-base font-bold text-stone-800 mb-2">確定執行？</h3>
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-5 shadow-xl border border-stone-200 dark:border-slate-800">
+      <h3 id="confirmTitle" class="text-base font-bold mb-2">確定執行？</h3>
       <p id="confirmMessage" class="text-sm text-stone-500 mb-5"></p>
       <div class="flex justify-end gap-2">
-        <button onclick="resolveConfirm(false)" class="px-4 py-2 rounded-xl bg-stone-100 text-stone-600 text-xs font-semibold cursor-pointer">取消</button>
+        <button onclick="resolveConfirm(false)" class="px-4 py-2 rounded-xl bg-stone-100 dark:bg-slate-800 text-xs font-semibold cursor-pointer">取消</button>
         <button onclick="resolveConfirm(true)" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold cursor-pointer">確定</button>
       </div>
     </div>
@@ -480,97 +653,93 @@
   </script>
 
   <script>
-    const ALLOWED_MODELS = ['gemini-3.8-flash', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'];
+    const ALLOWED_MODELS = ['gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-3.8-flash'];
     const TW_LEVEL_ORDER = ['國小', '國中', '高中', '大學進階', '未分級'];
     const GEPT_LEVEL_ORDER = ['GEPT 初級', 'GEPT 中級', 'GEPT 中高級', 'GEPT 高級', '未分級'];
-
     const MEANING_PALETTE = [
-      { pill: 'bg-indigo-50 text-indigo-700 border-indigo-200', border: 'border-l-4 border-l-indigo-500', badge: 'bg-indigo-100 text-indigo-800', tint: 'bg-indigo-50/50' },
-      { pill: 'bg-emerald-50 text-emerald-700 border-emerald-200', border: 'border-l-4 border-l-emerald-500', badge: 'bg-emerald-100 text-emerald-800', tint: 'bg-emerald-50/50' },
-      { pill: 'bg-amber-50 text-amber-700 border-amber-200', border: 'border-l-4 border-l-amber-500', badge: 'bg-amber-100 text-amber-800', tint: 'bg-amber-50/50' },
-      { pill: 'bg-rose-50 text-rose-700 border-rose-200', border: 'border-l-4 border-l-rose-500', badge: 'bg-rose-100 text-rose-800', tint: 'bg-rose-50/50' },
-      { pill: 'bg-sky-50 text-sky-700 border-sky-200', border: 'border-l-4 border-l-sky-500', badge: 'bg-sky-100 text-sky-800', tint: 'bg-sky-50/50' },
-      { pill: 'bg-violet-50 text-violet-700 border-violet-200', border: 'border-l-4 border-l-violet-500', badge: 'bg-violet-100 text-violet-800', tint: 'bg-violet-50/50' }
+      { pill: 'bg-indigo-50 text-indigo-700 border-indigo-200', border: 'border-l-4 border-l-indigo-500', badge: 'bg-indigo-100 text-indigo-800' },
+      { pill: 'bg-emerald-50 text-emerald-700 border-emerald-200', border: 'border-l-4 border-l-emerald-500', badge: 'bg-emerald-100 text-emerald-800' },
+      { pill: 'bg-amber-50 text-amber-700 border-amber-200', border: 'border-l-4 border-l-amber-500', badge: 'bg-amber-100 text-amber-800' },
+      { pill: 'bg-rose-50 text-rose-700 border-rose-200', border: 'border-l-4 border-l-rose-500', badge: 'bg-rose-100 text-rose-800' },
+      { pill: 'bg-sky-50 text-sky-700 border-sky-200', border: 'border-l-4 border-l-sky-500', badge: 'bg-sky-100 text-sky-800' }
     ];
     const getMeaningColor = (i) => MEANING_PALETTE[i % MEANING_PALETTE.length];
 
-    let currentAccountKey = 'guest';
-    let words = [];
-    let settings = { apiKey: '', model: 'gemini-3.8-flash', dailyGoal: 10 };
+    let currentAccountKey = 'guest', words = [];
+    let settings = { apiKey: '', model: 'gemini-2.5-flash-lite', dailyGoal: 10, darkMode: false, fontSize: 'md', accent: 'en-US', rate: 1, autoSpeakFlip: false, backupInterval: 'words_20', lastBackupDate: null, wordsSinceBackup: 0, backupDismissedAt: 0 };
     let stats = { streak: 0, lastPracticeDate: null, dailyHistory: {}, totalPractices: 0, quizCorrect: 0, quizTotal: 0, spellingCorrect: 0, spellingTotal: 0, sentenceCount: 0 };
 
-    let currentTab = 'bank';
-    let currentGroupMode = 'date';
-    let expandedWordIds = new Set();
-
-    let practiceMode = 'flashcard';
-    let dictationMode = 'audio_only';
+    let currentTab = 'bank', currentGroupMode = 'date', bankFilter = 'all', expandedWordIds = new Set();
+    let practiceMode = 'flashcard', dictationMode = 'audio_only', cachedVoices = [];
+    let pendingImportBatch = null, confirmResolver = null;const nowInit = new Date();
+let heatmapYear = nowInit.getFullYear();
+let heatmapMonth = nowInit.getMonth(); // 0 代表 1 月、11 代表 12 月;
 
     let fcQueue = [], fcAllMode = false, currentFcWord = null, isFcFlipped = false;
     let currentQuizWord = null, quizAnswered = false, quizCorrectCount = 0, quizTotalCount = 0;
     let currentSpellingWord = null, spellingAnswered = false, spellingHintShown = false, spellingSessionCorrect = 0, spellingSessionTotal = 0;
     let currentClozeItem = null, clozeAnswered = false, clozeSessionCorrect = 0, clozeSessionTotal = 0;
+    let matchSelected = null, matchRemainingCount = 0, matchMovesCount = 0;
     let currentSentenceWord = null;
-    let confirmResolver = null;
+
+    if ('speechSynthesis' in window) {
+      cachedVoices = window.speechSynthesis.getVoices();
+      window.speechSynthesis.onvoiceschanged = () => { cachedVoices = window.speechSynthesis.getVoices(); };
+    }
 
     const accountStorageKey = (uid) => `alibuda_vocab_account_${uid || 'guest'}`;
     const clampGoal = (v) => { const n = parseInt(v, 10); return (!isNaN(n) && n >= 1 && n <= 100) ? n : 10; };
+    const getTodayStr = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+    const escapeHtml = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
     function parseBatchWords(rawText) {
       const seen = new Set();
-      return rawText.split(/[\n,;，；]+/).map(s => s.trim()).filter(s => {
-        if (!s) return false;
-        const k = s.toLowerCase();
-        if (seen.has(k)) return false;
-        seen.add(k);
-        return true;
-      });
+      return rawText.split(/[\n,;，；]+/).map(s => s.trim()).filter(s => { if (!s) return false; const k = s.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
     }
 
     document.addEventListener('DOMContentLoaded', () => {
       bindEvents();
       loadLocalAccount('guest');
+      applyAppearancePrefs();
       updateAuthUI(null);
-      updateApiKeyIndicator();
-      updateStatsUI();
-      renderWordList();
+      updateAllViews();
     });
 
     window.onAccountChanged = async function(user) {
-      const uid = user ? user.uid : 'guest';
-      currentAccountKey = uid;
+      currentAccountKey = user ? user.uid : 'guest';
       updateAuthUI(user);
-      loadLocalAccount(uid);
-
+      loadLocalAccount(currentAccountKey);
       if (user && window.firebaseBridge?.enabled) {
         try {
-          const cloud = await window.firebaseBridge.loadUserBundle(uid);
+          const cloud = await window.firebaseBridge.loadUserBundle(user.uid);
           if (cloud) {
             words = Array.isArray(cloud.words) ? cloud.words : words;
             stats = { ...stats, ...(cloud.stats || {}), dailyHistory: (cloud.stats && cloud.stats.dailyHistory) || {} };
-            settings = {
-              apiKey: cloud.apiKey || settings.apiKey || '',
-              model: ALLOWED_MODELS.includes(cloud.model) ? cloud.model : (settings.model || 'gemini-3.8-flash'),
-              dailyGoal: clampGoal(cloud.dailyGoal ?? settings.dailyGoal)
-            };
-            saveLocalAccount(uid);
-          } else {
-            await syncToCloud();
-          }
-          window.showToast(`已連動 Google 帳號：${user.email || user.displayName}`, 'success');
-        } catch {
-          document.getElementById('syncStatusText').textContent = '雲端同步失敗，使用本機快取';
-        }
+            settings = { ...settings, ...(cloud.settings || {}), apiKey: cloud.apiKey || settings.apiKey || '', model: ALLOWED_MODELS.includes(cloud.model) ? cloud.model : settings.model, dailyGoal: clampGoal(cloud.dailyGoal ?? settings.dailyGoal) };
+            saveLocalAccount(currentAccountKey);
+          } else { await syncToCloud(); }
+        } catch {}
       }
-
-      quizCorrectCount = quizTotalCount = spellingSessionCorrect = spellingSessionTotal = clozeSessionCorrect = clozeSessionTotal = 0;
-      checkStreakValidity();
-      updateApiKeyIndicator();
-      updateStatsUI();
-      renderWordList();
-      if (currentTab === 'practice') initPracticeView();
-      if (currentTab === 'analytics') renderAnalytics();
+      applyAppearancePrefs();
+      updateAllViews();
     };
+
+    function applyAppearancePrefs() {
+      document.documentElement.classList.toggle('dark', Boolean(settings.darkMode));
+      document.getElementById('darkModeIcon').className = settings.darkMode ? 'fa-solid fa-sun text-sm text-amber-400' : 'fa-solid fa-moon text-sm';
+      ['sm', 'md', 'lg'].forEach(sz => document.documentElement.classList.toggle(`font-${sz}`, settings.fontSize === sz));
+      document.querySelectorAll('.font-size-btn').forEach(b => b.classList.toggle('bg-white', b.dataset.font === settings.fontSize));
+      document.getElementById('speechAccentSelect').value = settings.accent || 'en-US';
+      document.getElementById('speechRateSelect').value = String(settings.rate || 1);
+      document.getElementById('autoSpeakFlipCheckbox').checked = Boolean(settings.autoSpeakFlip);
+    }
+
+    function saveSpeechPrefs() {
+      settings.accent = document.getElementById('speechAccentSelect').value;
+      settings.rate = parseFloat(document.getElementById('speechRateSelect').value) || 1;
+      settings.autoSpeakFlip = document.getElementById('autoSpeakFlipCheckbox').checked;
+      persistAll();
+    }
 
     function updateAuthUI(user) {
       const label = document.getElementById('authBtnLabel');
@@ -578,77 +747,152 @@
       const bannerText = document.getElementById('accountBannerText');
       const modalBtn = document.getElementById('modalAuthActionBtn');
       if (user) {
-        const name = user.displayName || user.email || 'Google 帳號';
-        label.textContent = name;
-        syncText.textContent = `已連動：${user.email || name}`;
-        bannerText.textContent = `已登入 ${user.email || name}`;
-        modalBtn.textContent = '登出';
-        modalBtn.onclick = () => window.firebaseBridge.signOutGoogle();
+        label.textContent = user.displayName || user.email || 'Google 帳號';
+        syncText.textContent = `已連動：${user.email || user.displayName}`;
+        bannerText.textContent = `已登入 ${user.email || user.displayName}`;
+        modalBtn.textContent = '登出'; modalBtn.onclick = () => window.firebaseBridge.signOutGoogle();
       } else {
         label.textContent = 'Google 登入';
-        syncText.textContent = window.firebaseBridge?.enabled ? '本機模式（登入 Google 可跨裝置連動）' : '本機模式';
+        syncText.textContent = '本機模式（登入 Google 可跨裝置連動）';
         bannerText.textContent = '目前為本機模式';
-        modalBtn.textContent = 'Google 登入';
-        modalBtn.onclick = () => window.firebaseBridge.signInGoogle();
+        modalBtn.textContent = 'Google 登入'; modalBtn.onclick = () => window.firebaseBridge.signInGoogle();
       }
     }
 
     function loadLocalAccount(uid) {
       words = [];
-      settings = { apiKey: '', model: 'gemini-3.8-flash', dailyGoal: 10 };
+      settings = { apiKey: '', model: 'gemini-2.5-flash-lite', dailyGoal: 10, darkMode: false, fontSize: 'md', accent: 'en-US', rate: 1, autoSpeakFlip: false, backupInterval: 'words_20', lastBackupDate: null, wordsSinceBackup: 0, backupDismissedAt: 0 };
       stats = { streak: 0, lastPracticeDate: null, dailyHistory: {}, totalPractices: 0, quizCorrect: 0, quizTotal: 0, spellingCorrect: 0, spellingTotal: 0, sentenceCount: 0 };
       try {
-        const raw = localStorage.getItem(accountStorageKey(uid));
-        if (!raw) return;
-        const d = JSON.parse(raw);
+        const d = JSON.parse(localStorage.getItem(accountStorageKey(uid)) || 'null');
+        if (!d) return;
         words = Array.isArray(d.words) ? d.words : [];
-        settings = { apiKey: d.apiKey || '', model: ALLOWED_MODELS.includes(d.model) ? d.model : 'gemini-3.8-flash', dailyGoal: clampGoal(d.dailyGoal) };
+        settings = { ...settings, ...(d.settings || {}), apiKey: d.apiKey || '', model: ALLOWED_MODELS.includes(d.model) ? d.model : 'gemini-2.5-flash-lite', dailyGoal: clampGoal(d.dailyGoal) };
         stats = { ...stats, ...(d.stats || {}), dailyHistory: (d.stats && d.stats.dailyHistory) || {} };
-      } catch (e) { console.error(e); }
+      } catch {}
     }
 
     function saveLocalAccount(uid = currentAccountKey) {
-      localStorage.setItem(accountStorageKey(uid), JSON.stringify({ words, stats, apiKey: settings.apiKey, model: settings.model, dailyGoal: settings.dailyGoal }));
+      localStorage.setItem(accountStorageKey(uid), JSON.stringify({ words, stats, apiKey: settings.apiKey, model: settings.model, dailyGoal: settings.dailyGoal, settings }));
     }
-
     async function syncToCloud() {
       const user = window.firebaseBridge?.currentUser;
       if (!user || !window.firebaseBridge?.enabled) return;
-      try {
-        await window.firebaseBridge.saveUserBundle(user.uid, { words, stats, apiKey: settings.apiKey, model: settings.model, dailyGoal: settings.dailyGoal });
-      } catch {
-        document.getElementById('syncStatusText').textContent = '雲端寫入失敗，請檢查 Firestore 規則';
+      try { await window.firebaseBridge.saveUserBundle(user.uid, { words, stats, apiKey: settings.apiKey, model: settings.model, dailyGoal: settings.dailyGoal, settings }); } catch {}
+    }
+    function persistAll() { saveLocalAccount(); syncToCloud(); updateAllViews(); }
+
+    function updateAllViews() {
+      document.getElementById('apiKeyDot').className = settings.apiKey ? 'w-2 h-2 rounded-full bg-emerald-500' : 'w-2 h-2 rounded-full bg-rose-500';
+      document.getElementById('noKeyBanner').classList.toggle('hidden', Boolean(settings.apiKey));
+      updateStatsUI();
+      renderHeatmap();
+      checkBackupReminder();
+      populateTagFilter();
+      renderWordList();
+      if (currentTab === 'analytics') renderAnalytics();
+    }
+
+    // 7. 定期備份提醒
+    function checkBackupReminder() {
+      const banner = document.getElementById('backupReminderBanner');
+      if (settings.backupInterval === 'off' || !words.length) return banner.classList.add('hidden');
+      if (Date.now() - (settings.backupDismissedAt || 0) < 12 * 3600 * 1000) return banner.classList.add('hidden');
+      let trigger = false, msg = '';
+      if (settings.backupInterval === 'words_20' && (settings.wordsSinceBackup || 0) >= 20) {
+        trigger = true; msg = `你已新增 ${settings.wordsSinceBackup} 個單字，建議匯出 JSON 備份。`;
+      } else if (settings.backupInterval === 'weekly') {
+        const days = settings.lastBackupDate ? (Date.now() - new Date(settings.lastBackupDate).getTime()) / 86400000 : 999;
+        if (days >= 7) { trigger = true; msg = '距離上次備份已超過一週，建議匯出 JSON 備份。'; }
       }
+      banner.classList.toggle('hidden', !trigger);
+      if (trigger) document.getElementById('backupReminderText').textContent = msg;
+    }
+    function dismissBackupReminder() { settings.backupDismissedAt = Date.now(); persistAll(); }
+
+    // 3. 學習熱力圖
+    // 3. 學習熱力圖（月曆式）
+    function shiftHeatmapMonth(delta) {
+      const d = new Date(heatmapYear, heatmapMonth + delta, 1);
+      heatmapYear = d.getFullYear();
+      heatmapMonth = d.getMonth();
+      renderHeatmap();
     }
 
-    function persistAll() { saveLocalAccount(); syncToCloud(); updateStatsUI(); }
-
-    function getTodayStr() {
-      const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    }
-    const getTodayDoneCount = () => stats.dailyHistory[getTodayStr()] || 0;
-
-    function checkStreakValidity() {
-      if (!stats.lastPracticeDate) return;
-      if (Math.round((new Date(getTodayStr()) - new Date(stats.lastPracticeDate)) / 86400000) > 1) { stats.streak = 0; persistAll(); }
+    function resetHeatmapMonth() {
+      const now = new Date();
+      heatmapYear = now.getFullYear();
+      heatmapMonth = now.getMonth();
+      renderHeatmap();
     }
 
-    function recordPracticeToday(type, isCorrect = null) {
-      const todayStr = getTodayStr();
-      if (stats.lastPracticeDate !== todayStr) {
-        stats.streak = stats.lastPracticeDate && Math.round((new Date(todayStr) - new Date(stats.lastPracticeDate)) / 86400000) === 1 ? stats.streak + 1 : 1;
-        stats.lastPracticeDate = todayStr;
+    function formatDateKey(y, m, day) {
+      return `${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    }
+
+    function renderHeatmap() {
+      const grid = document.getElementById('homeHeatmapGrid');
+      const titleEl = document.getElementById('heatmapMonthTitle');
+      const summaryEl = document.getElementById('heatmapSummary');
+      if (!grid || !titleEl || !summaryEl) return;
+
+      const firstDayOfWeek = new Date(heatmapYear, heatmapMonth, 1).getDay();
+      const daysInMonth = new Date(heatmapYear, heatmapMonth + 1, 0).getDate();
+      const todayKey = getTodayStr();
+
+      titleEl.textContent = `${heatmapYear} 年 ${heatmapMonth + 1} 月學習月曆`;
+
+      let activeDays = 0;
+      let monthTotal = 0;
+      const cells = [];
+
+      for (let i = 0; i < firstDayOfWeek; i++) {
+        cells.push(`<div class="h-9 sm:h-10 rounded-lg bg-transparent"></div>`);
       }
-      stats.dailyHistory[todayStr] = (stats.dailyHistory[todayStr] || 0) + 1;
-      stats.totalPractices = (stats.totalPractices || 0) + 1;
-      if (type === 'quiz' && isCorrect !== null) { stats.quizTotal = (stats.quizTotal || 0) + 1; if (isCorrect) stats.quizCorrect = (stats.quizCorrect || 0) + 1; }
-      if ((type === 'spelling' || type === 'cloze') && isCorrect !== null) { stats.spellingTotal = (stats.spellingTotal || 0) + 1; if (isCorrect) stats.spellingCorrect = (stats.spellingCorrect || 0) + 1; }
-      if (type === 'sentence') stats.sentenceCount = (stats.sentenceCount || 0) + 1;
-      persistAll();
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const key = formatDateKey(heatmapYear, heatmapMonth, day);
+        const count = Number(stats.dailyHistory?.[key] || 0);
+        if (count > 0) {
+          activeDays++;
+          monthTotal += count;
+        }
+
+        const colorClass =
+          count === 0
+            ? 'bg-stone-100 dark:bg-slate-800 text-stone-500 dark:text-slate-400'
+            : count < 5
+              ? 'bg-emerald-200 dark:bg-emerald-900/70 text-emerald-950 dark:text-emerald-100'
+              : count < 12
+                ? 'bg-emerald-400 dark:bg-emerald-700 text-white'
+                : 'bg-emerald-600 dark:bg-emerald-500 text-white';
+
+        const todayRing = key === todayKey ? 'ring-2 ring-indigo-500 font-bold' : 'font-medium';
+
+        cells.push(`
+          <button
+            type="button"
+            title="${key}：${count} 次練習"
+            onclick="selectHeatmapDate('${key}', ${count})"
+            class="h-9 sm:h-10 rounded-lg text-xs flex flex-col items-center justify-center transition cursor-pointer ${colorClass} ${todayRing}"
+          >
+            <span>${day}</span>
+          </button>
+        `);
+      }
+
+      grid.innerHTML = cells.join('');
+      summaryEl.textContent = `本月 ${activeDays} 天有練習（共 ${monthTotal} 次）`;
     }
 
-    function bindEvents() {
+    function selectHeatmapDate(key, count) {
+      const infoEl = document.getElementById('heatmapSelectedInfo');
+      if (infoEl) {
+        infoEl.textContent = `${key}：${count > 0 ? `完成 ${count} 次練習` : '尚無練習紀錄'}`;
+      }
+    }function bindEvents() {
+      document.getElementById('darkModeBtn').addEventListener('click', () => { settings.darkMode = !settings.darkMode; applyAppearancePrefs(); persistAll(); });
+      document.querySelectorAll('.font-size-btn').forEach(b => b.addEventListener('click', () => { settings.fontSize = b.dataset.font; applyAppearancePrefs(); persistAll(); }));
       document.getElementById('googleAuthBtn').addEventListener('click', () => window.firebaseBridge?.currentUser ? window.firebaseBridge.signOutGoogle() : window.firebaseBridge.signInGoogle());
       document.getElementById('openSettingsBtn').addEventListener('click', openSettingsModal);
       document.getElementById('addWordForm').addEventListener('submit', handleBatchAddWords);
@@ -657,26 +901,21 @@
       document.getElementById('spellingForm').addEventListener('submit', handleSpellingSubmit);
       document.getElementById('clozeForm').addEventListener('submit', handleClozeSubmit);
       document.getElementById('sentenceForm').addEventListener('submit', handleSentenceSubmit);
-      document.getElementById('quizSpeakBtn').addEventListener('click', () => { if (currentQuizWord) speakText(currentQuizWord.word, 'en-US'); });
-
       document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
       document.querySelectorAll('.group-btn').forEach(btn => btn.addEventListener('click', () => {
         currentGroupMode = btn.dataset.group;
-        document.querySelectorAll('.group-btn').forEach(b => b.className = b === btn ? 'group-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer bg-indigo-600 text-white shadow-sm' : 'group-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer bg-white text-stone-600 border border-stone-200');
+        document.querySelectorAll('.group-btn').forEach(b => b.className = b === btn ? 'group-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer bg-indigo-600 text-white shadow-sm' : 'group-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700');
         renderWordList();
       }));
-
       document.querySelectorAll('.practice-mode-btn').forEach(btn => btn.addEventListener('click', () => switchPracticeMode(btn.dataset.mode)));
       document.querySelectorAll('.dict-mode-btn').forEach(btn => btn.addEventListener('click', () => setDictationMode(btn.dataset.dictMode)));
-      document.getElementById('fcAllModeBtn').addEventListener('click', () => { fcAllMode = !fcAllMode; initFlashcardSession(); });
-      document.getElementById('fcReviewAgainBtn').addEventListener('click', () => { fcAllMode = true; initFlashcardSession(); });
-
       document.getElementById('wordListContainer').addEventListener('click', (e) => {
         const btn = e.target.closest('[data-action]');
         if (!btn) return;
         const { action, id } = btn.dataset;
-        if (action === 'toggle') toggleWordExpand(id);
-        else if (action === 'speak') { e.stopPropagation(); const w = words.find(x => x.id === id); if (w) speakText(w.word, 'en-US'); }
+        if (action === 'toggle') { if (expandedWordIds.has(id)) expandedWordIds.delete(id); else expandedWordIds.add(id); renderWordList(); }
+        else if (action === 'speak') { e.stopPropagation(); const w = words.find(x => x.id === id); if (w) speakText(w.word); }
+        else if (action === 'boss') { e.stopPropagation(); const w = words.find(x => x.id === id); if (w) { w.isBoss = !w.isBoss; persistAll(); } }
         else if (action === 'edit') { e.stopPropagation(); openEditModal(id); }
         else if (action === 'delete') { e.stopPropagation(); deleteWord(id); }
       });
@@ -684,10 +923,7 @@
 
     function switchTab(tab) {
       currentTab = tab;
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        const active = btn.dataset.tab === tab;
-        btn.classList.toggle('bg-white', active); btn.classList.toggle('text-indigo-600', active); btn.classList.toggle('shadow-sm', active); btn.classList.toggle('text-stone-600', !active);
-      });
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('bg-white', b.dataset.tab === tab));
       document.getElementById('tab-bank').classList.toggle('hidden', tab !== 'bank');
       document.getElementById('tab-practice').classList.toggle('hidden', tab !== 'practice');
       document.getElementById('tab-analytics').classList.toggle('hidden', tab !== 'analytics');
@@ -695,283 +931,354 @@
       if (tab === 'analytics') renderAnalytics();
     }
 
-    window.showToast = function(msg, type = 'info') {
-      const container = document.getElementById('toastContainer');
-      const el = document.createElement('div');
+    function setBankFilter(f) { bankFilter = f; renderWordList(); }
+    function focusWrongDrill() { document.getElementById('wrongOnlyToggle').checked = true; switchTab('practice'); switchPracticeMode('quiz'); }
+    function onPracticeScopeChange() { switchPracticeMode(practiceMode); }
+
+    function populateTagFilter() {
+      const sel = document.getElementById('tagFilterSelect'), cur = sel.value;
+      const tags = new Set();
+      words.forEach(w => (w.tags || []).forEach(t => tags.add(t)));
+      sel.innerHTML = `<option value="">全部標籤</option>` + Array.from(tags).map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+      if (tags.has(cur)) sel.value = cur;
+    }
+
+    window.showToast = (msg, type = 'info') => {
       const colors = { success: 'bg-emerald-600', error: 'bg-rose-600', info: 'bg-stone-800', warning: 'bg-amber-600' };
+      const el = document.createElement('div');
       el.className = `pointer-events-auto px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium shadow-lg text-white animate-fade-in ${colors[type] || colors.info}`;
       el.textContent = msg;
-      container.appendChild(el);
-      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 260); }, 3000);
+      document.getElementById('toastContainer').appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 260); }, 3200);
     };
-
+    const togglePosGuideModal = () => document.getElementById('posGuideModal').classList.toggle('hidden');
     function askConfirm(title, message) {
-      document.getElementById('confirmTitle').textContent = title;
-      document.getElementById('confirmMessage').textContent = message;
+      document.getElementById('confirmTitle').textContent = title; document.getElementById('confirmMessage').textContent = message;
       document.getElementById('confirmModal').classList.remove('hidden');
-      return new Promise(resolve => { confirmResolver = resolve; });
+      return new Promise(r => { confirmResolver = r; });
     }
     function resolveConfirm(r) { document.getElementById('confirmModal').classList.add('hidden'); if (confirmResolver) { confirmResolver(r); confirmResolver = null; } }
-    const escapeHtml = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-    const renderLevelBadgesHtml = (w) => `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-stone-100 text-stone-700 border border-stone-200/80">${escapeHtml(w.twLevel || '未分級')}</span>${(w.geptLevel && w.geptLevel !== '未分級') ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 border border-slate-200/80">${escapeHtml(w.geptLevel)}</span>` : ''}`;
 
     function openSettingsModal() {
       document.getElementById('apiKeyInput').value = settings.apiKey || '';
-      document.getElementById('modelSelect').value = ALLOWED_MODELS.includes(settings.model) ? settings.model : 'gemini-3.8-flash';
+      document.getElementById('modelSelect').value = settings.model || 'gemini-2.5-flash-lite';
       document.getElementById('dailyGoalInput').value = settings.dailyGoal || 10;
+      document.getElementById('backupIntervalSelect').value = settings.backupInterval || 'words_20';
+      document.getElementById('fontSizeSelect').value = settings.fontSize || 'md';
       document.getElementById('settingsModal').classList.remove('hidden');
     }
     function closeSettingsModal() { document.getElementById('settingsModal').classList.add('hidden'); }
-    function toggleApiKeyVisibility() {
-      const i = document.getElementById('apiKeyInput'), ic = document.getElementById('apiKeyEyeIcon');
-      i.type = i.type === 'password' ? 'text' : 'password';
-      ic.className = i.type === 'password' ? 'fa-regular fa-eye' : 'fa-regular fa-eye-slash';
-    }
+    function toggleApiKeyVisibility() { const i = document.getElementById('apiKeyInput'); i.type = i.type === 'password' ? 'text' : 'password'; }
     function saveSettings() {
       settings.apiKey = document.getElementById('apiKeyInput').value.trim();
       settings.model = document.getElementById('modelSelect').value;
       settings.dailyGoal = clampGoal(document.getElementById('dailyGoalInput').value);
-      persistAll(); updateApiKeyIndicator(); closeSettingsModal(); showToast('設定已儲存並同步！', 'success');
-    }
-    function updateApiKeyIndicator() {
-      document.getElementById('apiKeyDot').className = settings.apiKey ? 'w-2 h-2 rounded-full bg-emerald-500' : 'w-2 h-2 rounded-full bg-rose-500';
-      document.getElementById('noKeyBanner').classList.toggle('hidden', Boolean(settings.apiKey));
+      settings.backupInterval = document.getElementById('backupIntervalSelect').value;
+      settings.fontSize = document.getElementById('fontSizeSelect').value;
+      applyAppearancePrefs(); persistAll(); closeSettingsModal(); showToast('設定已儲存並同步！', 'success');
     }
 
-    function exportData() {
-      const blob = new Blob([JSON.stringify({ version: 4, exportedAt: new Date().toISOString(), words, stats, settings: { dailyGoal: settings.dailyGoal, model: settings.model } }, null, 2)], { type: 'application/json' });
+    function exportData(fromReminder = false) {
+      const blob = new Blob([JSON.stringify({ version: 6, exportedAt: new Date().toISOString(), words, stats, settings: { dailyGoal: settings.dailyGoal, model: settings.model } }, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `Alibuda單字備份_${getTodayStr()}.json`; a.click(); URL.revokeObjectURL(url);
-    }
-    function importData(event) {
-      const file = event.target.files[0]; if (!file) return;
-      const r = new FileReader();
-      r.onload = (e) => {
-        try {
-          const d = JSON.parse(e.target.result); if (!Array.isArray(d.words)) throw new Error();
-          words = d.words.map(w => ({ ...w, meanings: Array.isArray(w.meanings) ? w.meanings : [], twLevel: TW_LEVEL_ORDER.includes(w.twLevel) ? w.twLevel : '未分級', geptLevel: GEPT_LEVEL_ORDER.includes(w.geptLevel) ? w.geptLevel : '未分級' }));
-          if (d.stats) stats = { ...stats, ...d.stats, dailyHistory: d.stats.dailyHistory || {} };
-          if (d.settings) { settings.dailyGoal = clampGoal(d.settings.dailyGoal); if (ALLOWED_MODELS.includes(d.settings.model)) settings.model = d.settings.model; }
-          persistAll(); renderWordList(); closeSettingsModal(); showToast(`成功匯入 ${words.length} 個單字！`, 'success');
-        } catch { showToast('匯入失敗：請確認 JSON 格式', 'error'); }
-      };
-      r.readAsText(file); event.target.value = '';
-    }
-    async function openClearConfirm() {
-      if (!(await askConfirm('清空目前帳號單字？', '此動作會清空目前登入帳號的單字與統計紀錄。'))) return;
-      words = []; persistAll(); renderWordList(); closeSettingsModal();
+      settings.lastBackupDate = getTodayStr(); settings.wordsSinceBackup = 0; persistAll();
+      if (fromReminder) showToast('已完成備份並重置提醒計數！', 'success');
     }
 
-    function extractJsonObject(rawText) {
-      const cleaned = rawText.replace(/```json\s*/gi, '').replace(/```/g, '').trim();
-      try { return JSON.parse(cleaned); } catch {
-        const s = cleaned.indexOf('{'), e = cleaned.lastIndexOf('}');
-        if (s !== -1 && e > s) return JSON.parse(cleaned.slice(s, e + 1));
-        throw new Error('AI 回傳格式無法解析');
+    // 7. JSON 匯入預覽
+    async function prepareImportPreview(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      const existing = new Set(words.map(w => (w.word || '').trim().toLowerCase()));
+      let addCount = 0, dupCount = 0, failedFiles = 0;
+      const toAdd = [], historyMerge = {};
+      for (const f of files) {
+        try {
+          const d = JSON.parse(await f.text());
+          if (!Array.isArray(d.words)) throw new Error();
+          d.words.forEach(raw => {
+            const k = (raw.word || '').trim().toLowerCase();
+            if (!k) return;
+            if (existing.has(k)) dupCount++;
+            else { existing.add(k); toAdd.push(raw); addCount++; }
+          });
+          if (d.stats?.dailyHistory) Object.assign(historyMerge, d.stats.dailyHistory);
+        } catch { failedFiles++; }
+      }
+      event.target.value = '';
+      pendingImportBatch = { toAdd, historyMerge };
+      document.getElementById('importPreviewBody').innerHTML = `
+        <div>檔案數：<strong>${files.length}</strong>（失敗 ${failedFiles}）</div>
+        <div class="text-emerald-600">將新增合併：<strong>${addCount}</strong> 筆</div>
+        <div class="text-amber-600">重複略過（不覆蓋）：<strong>${dupCount}</strong> 筆</div>`;
+      document.getElementById('importPreviewModal').classList.remove('hidden');
+    }
+    function cancelImportPreview() { pendingImportBatch = null; document.getElementById('importPreviewModal').classList.add('hidden'); }
+    function confirmImportPreview() {
+      if (!pendingImportBatch) return;
+      pendingImportBatch.toAdd.forEach(raw => words.push({
+        ...raw, id: raw.id || ('w_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+        meanings: Array.isArray(raw.meanings) ? raw.meanings : [], tags: Array.isArray(raw.tags) ? raw.tags : [],
+        collocations: Array.isArray(raw.collocations) ? raw.collocations : [],
+        morphology: raw.morphology || { prefix: '', root: '', suffix: '', wordFamily: [] },
+        createdDate: raw.createdDate || getTodayStr(), nextReview: raw.nextReview || Date.now()
+      }));
+      for (const [day, c] of Object.entries(pendingImportBatch.historyMerge)) stats.dailyHistory[day] = Math.max(stats.dailyHistory[day] || 0, Number(c) || 0);
+      persistAll(); cancelImportPreview(); closeSettingsModal(); showToast(`已合併新增 ${pendingImportBatch ? 0 : '完成'}！`, 'success');
+    }
+
+    async function openClearConfirm() {
+      if (!(await askConfirm('清空單字？', '將清空目前帳號的單字庫。'))) return;
+      words = []; persistAll(); closeSettingsModal();
+    }
+
+    function extractJson(raw) {
+      const c = raw.replace(/```json\s*/gi, '').replace(/```/g, '').trim();
+      try { return JSON.parse(c); } catch {
+        const s = c.indexOf('['), e = c.lastIndexOf(']');
+        if (s !== -1 && e > s) try { return JSON.parse(c.slice(s, e + 1)); } catch {}
+        const os = c.indexOf('{'), oe = c.lastIndexOf('}');
+        if (os !== -1 && oe > os) return JSON.parse(c.slice(os, oe + 1));
+        throw new Error('JSON 解析失敗');
       }
     }
 
     async function callGeminiJson(prompt) {
       if (!settings.apiKey) throw new Error('尚未設定 Gemini API Key');
-      const model = ALLOWED_MODELS.includes(settings.model) ? settings.model : 'gemini-3.8-flash';
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(settings.apiKey)}`;
-      const res = await fetch(url, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0.3 } })
-      });
-      if (!res.ok) { const err = await res.json().catch(() => ({})); throw new Error(err?.error?.message || `HTTP ${res.status}`); }
-      const data = await res.json();
-      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (!text) throw new Error('未收到有效回應');
-      return extractJsonObject(text);
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${settings.model || 'gemini-2.5-flash-lite'}:generateContent?key=${encodeURIComponent(settings.apiKey)}`;
+      const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0.25 } }) });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const d = await res.json();
+      return extractJson(d?.candidates?.[0]?.content?.parts?.[0]?.text || '');
     }
 
     async function handleBatchAddWords(e) {
       e.preventDefault();
-      const textarea = document.getElementById('newWordInput');
-      const targets = parseBatchWords(textarea.value);
-      if (!targets.length) return;
-      if (!settings.apiKey) { showToast('請先在設定輸入 Gemini API Key', 'warning'); openSettingsModal(); return; }
-
-      const btn = document.getElementById('analyzeBtn'), status = document.getElementById('analyzeStatus'), statusText = document.getElementById('analyzeStatusText');
+      const ta = document.getElementById('newWordInput');
+      const rawTargets = parseBatchWords(ta.value);
+      if (!rawTargets.length) return;
+      if (!settings.apiKey) { showToast('請先輸入 Gemini API Key', 'warning'); return openSettingsModal(); }
+      const batchTag = document.getElementById('batchTagInput').value.trim();
+      const existing = new Set(words.map(w => (w.word || '').trim().toLowerCase()));
+      const targets = rawTargets.filter(t => !existing.has(t.toLowerCase()));
+      const btn = document.getElementById('analyzeBtn'), status = document.getElementById('analyzeStatus'), stText = document.getElementById('analyzeStatusText');
       btn.disabled = true; status.classList.remove('hidden');
-      let added = 0, skipped = 0, failed = 0;
+      let added = 0;
 
-      for (let i = 0; i < targets.length; i++) {
-        const raw = targets[i];
-        if (words.some(w => w.word.toLowerCase() === raw.toLowerCase())) { skipped++; continue; }
-        statusText.textContent = `Gemini 分析中（${i + 1} / ${targets.length}）：${raw}`;
+      for (let i = 0; i < targets.length; i += 6) {
+        const chunk = targets.slice(i, i + 6);
+        stText.textContent = `解析中（${i + 1}～${Math.min(i + 6, targets.length)} / ${targets.length}）...`;
         try {
-          const r = await callGeminiJson(`你是台灣英文老師。解析單字或片語「${raw}」，嚴格回傳 JSON：{"word":"","phonetic":"","twLevel":"國小|國中|高中|大學進階","geptLevel":"GEPT 初級|GEPT 中級|GEPT 中高級|GEPT 高級","category":"","grammar":"","meanings":[{"partOfSpeech":"","definition":"","usage":"","exampleEn":"","exampleZh":""}]}`);
-          const entry = {
-            id: 'w_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-            word: r.word || raw, phonetic: r.phonetic || '',
-            twLevel: TW_LEVEL_ORDER.includes(r.twLevel) ? r.twLevel : '未分級',
-            geptLevel: GEPT_LEVEL_ORDER.includes(r.geptLevel) ? r.geptLevel : '未分級',
-            meanings: Array.isArray(r.meanings) ? r.meanings : [], grammar: r.grammar || '', category: r.category || '其他',
-            createdAt: Date.now(), createdDate: getTodayStr(), interval: 0, repetition: 0, easeFactor: 2.5, nextReview: Date.now()
-          };
-          words.unshift(entry); expandedWordIds.add(entry.id); added++;
-        } catch { failed++; }
+          const prompt = `台灣英文老師。解析單字/片語：${JSON.stringify(chunk)}。嚴格回傳 JSON 陣列，每項含：
+word, phonetic, twLevel("國小|國中|高中|大學進階"), geptLevel("GEPT 初級|GEPT 中級|GEPT 中高級|GEPT 高級"), category,
+simpleEnglishDef(用非常簡單的英文解釋), collocations(常見搭配詞陣列),
+morphology:{prefix,root,suffix,wordFamily(詞族衍生陣列)},
+meanings:[{partOfSpeech,definition,usage,exampleEn,exampleZh}]`;
+          const res = await callGeminiJson(prompt);
+          const list = Array.isArray(res) ? res : [res];
+          list.forEach((r, idx) => {
+            const wText = r?.word || chunk[idx]; if (!wText) return;
+            const entry = {
+              id: 'w_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6) + idx,
+              word: wText, phonetic: r.phonetic || '',
+              twLevel: TW_LEVEL_ORDER.includes(r.twLevel) ? r.twLevel : '未分級',
+              geptLevel: GEPT_LEVEL_ORDER.includes(r.geptLevel) ? r.geptLevel : '未分級',
+              category: r.category || '其他',
+              simpleEnglishDef: r.simpleEnglishDef || '',
+              collocations: Array.isArray(r.collocations) ? r.collocations : [],
+              morphology: {
+                prefix: r.morphology?.prefix || '',
+                root: r.morphology?.root || '',
+                suffix: r.morphology?.suffix || '',
+                wordFamily: Array.isArray(r.morphology?.wordFamily) ? r.morphology.wordFamily : []
+              },
+              mnemonic: '', tags: batchTag ? [batchTag] : [], isBoss: false, wrongCount: 0,
+              meanings: Array.isArray(r.meanings) ? r.meanings : [],
+              createdAt: Date.now(), createdDate: getTodayStr(), interval: 0, repetition: 0, easeFactor: 2.5, nextReview: Date.now()
+            };
+            words.unshift(entry); expandedWordIds.add(entry.id); added++;
+          });
+        } catch {}
       }
-
-      persistAll(); renderWordList(); btn.disabled = false; status.classList.add('hidden');
-      if (!failed) { textarea.value = ''; document.getElementById('batchCountHint').textContent = '已偵測：0 個單字'; }
-      showToast(`新增 ${added} 個${skipped ? `、略過 ${skipped} 個` : ''}${failed ? `、失敗 ${failed} 個` : ''}`, failed ? 'warning' : 'success');
+      settings.wordsSinceBackup = (settings.wordsSinceBackup || 0) + added;
+      persistAll(); btn.disabled = false; status.classList.add('hidden'); ta.value = '';
+      showToast(`新增 ${added} 個單字！`, 'success');
     }
 
-    function speakText(text, lang = 'en-US') {
-      if (!('speechSynthesis' in window)) return;
+    // 2. 語速與口音發音
+    function speakText(text, targetLang = settings.accent || 'en-US', customRate = settings.rate || 1) {
+      if (!('speechSynthesis' in window) || !text) return;
       window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text); u.lang = lang; u.rate = 0.92;
+      const voices = cachedVoices.length ? cachedVoices : window.speechSynthesis.getVoices();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = targetLang; u.rate = customRate;
+      const pool = voices.filter(v => (v.lang || '').toLowerCase().replace('_', '-').startsWith(targetLang.toLowerCase()));
+      const fallback = voices.filter(v => (v.lang || '').toLowerCase().startsWith('en'));
+      const pick = (pool.length ? pool : fallback).find(v => /google|natural|enhanced|premium|samantha|daniel|aria|jenny/i.test(v.name)) || (pool[0] || fallback[0]);
+      if (pick) u.voice = pick;
       window.speechSynthesis.speak(u);
     }
-    const speakCurrentFc = (l) => currentFcWord && speakText(currentFcWord.word, l);
-    const speakCurrentSpelling = (l) => currentSpellingWord && speakText(currentSpellingWord.word, l);
-    const getDueWords = () => words.filter(w => (w.nextReview || 0) <= Date.now());
+    const speakCurrentFc = (lang, rate) => currentFcWord && speakText(currentFcWord.word, lang, rate);
+    const speakCurrentSpelling = (lang, rate) => currentSpellingWord && speakText(currentSpellingWord.word, lang, rate);
+
+    function markWrongWord(wordId) {
+      const w = words.find(x => x.id === wordId);
+      if (w) { w.wrongCount = (w.wrongCount || 0) + 1; w.nextReview = Date.now(); }
+    }
+    function getPracticePool() {
+      const wrongOnly = document.getElementById('wrongOnlyToggle')?.checked;
+      return wrongOnly ? words.filter(w => (w.wrongCount || 0) > 0) : words;
+    }
 
     function updateStatsUI() {
-      const total = words.length, due = getDueWords().length, mastered = words.filter(w => (w.interval || 0) >= 7).length;
-      const done = getTodayDoneCount(), goal = settings.dailyGoal || 10;
+      const total = words.length, wrong = words.filter(w => (w.wrongCount || 0) > 0).length, boss = words.filter(w => w.isBoss).length;
+      const mastered = words.filter(w => (w.interval || 0) >= 7).length;
+      const done = stats.dailyHistory[getTodayStr()] || 0, goal = settings.dailyGoal || 10;
       document.getElementById('statTotal').textContent = total;
-      document.getElementById('statDue').textContent = due;
+      document.getElementById('statWrong').textContent = wrong;
+      document.getElementById('statBoss').textContent = boss;
       document.getElementById('statMastered').textContent = mastered;
       document.getElementById('statTodayDone').textContent = done;
       document.getElementById('statDailyGoal').textContent = goal;
       document.getElementById('todayProgressBar').style.width = `${Math.min(100, Math.round((done / goal) * 100))}%`;
       document.getElementById('headerStreak').textContent = stats.streak || 0;
-      document.getElementById('practiceStreak').textContent = stats.streak || 0;
-      document.getElementById('practiceTodayDone').textContent = done;
-      document.getElementById('practiceDailyGoal').textContent = goal;
       const pill = document.getElementById('practiceDuePill');
-      pill.textContent = due; pill.classList.toggle('hidden', due === 0);
+      pill.textContent = wrong; pill.classList.toggle('hidden', wrong === 0);
     }
 
     function renderWordList() {
-      const container = document.getElementById('wordListContainer'), emptyState = document.getElementById('emptyState');
-      const query = document.getElementById('searchInput').value.trim().toLowerCase();
-      if (!words.length) { container.innerHTML = ''; emptyState.classList.remove('hidden'); return; }
-      emptyState.classList.add('hidden');
-      const filtered = words.filter(w => !query || w.word.toLowerCase().includes(query) || (w.category || '').toLowerCase().includes(query) || (w.meanings || []).some(m => (m.definition || '').toLowerCase().includes(query)));
-      if (!filtered.length) { container.innerHTML = `<div class="text-center py-10 text-stone-400 text-sm">找不到符合「${escapeHtml(query)}」的單字</div>`; return; }
+      const container = document.getElementById('wordListContainer'), empty = document.getElementById('emptyState');
+      if (!words.length) { container.innerHTML = ''; return empty.classList.remove('hidden'); }
+      empty.classList.add('hidden');
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const tagSel = document.getElementById('tagFilterSelect').value;
+      const filtered = words.filter(w => {
+        if (bankFilter === 'wrong' && !(w.wrongCount > 0)) return false;
+        if (bankFilter === 'boss' && !w.isBoss) return false;
+        if (tagSel && !(w.tags || []).includes(tagSel)) return false;
+        if (!q) return true;
+        return w.word.toLowerCase().includes(q) || (w.simpleEnglishDef || '').toLowerCase().includes(q) || (w.mnemonic || '').toLowerCase().includes(q) || (w.tags || []).some(t => t.toLowerCase().includes(q)) || (w.meanings || []).some(m => (m.definition || '').toLowerCase().includes(q));
+      });
+      if (!filtered.length) { container.innerHTML = `<div class="text-center py-8 text-stone-400 text-sm">沒有符合條件的單字</div>`; return; }
 
       const groups = new Map();
       filtered.forEach(w => {
-        if (currentGroupMode === 'pos') {
-          (w.meanings || []).forEach(m => { const p = (m.partOfSpeech || '其他').trim(); if (!groups.has(p)) groups.set(p, []); if (!groups.get(p).includes(w)) groups.get(p).push(w); });
-        } else {
-          const key = currentGroupMode === 'level' ? (w.twLevel || '未分級') : currentGroupMode === 'letter' ? (w.word[0] || '#').toUpperCase() : currentGroupMode === 'category' ? (w.category || '未分類') : (w.createdDate || '未知日期');
-          if (!groups.has(key)) groups.set(key, []); groups.get(key).push(w);
-        }
+        const key = currentGroupMode === 'level' ? (w.twLevel || '未分級') : currentGroupMode === 'letter' ? (w.word[0] || '#').toUpperCase() : currentGroupMode === 'category' ? (w.category || '其他') : currentGroupMode === 'pos' ? (w.meanings?.[0]?.partOfSpeech || '其他') : (w.createdDate || '未知日期');
+        if (!groups.has(key)) groups.set(key, []); groups.get(key).push(w);
       });
-      const keys = Array.from(groups.keys());
-      if (currentGroupMode === 'date') keys.sort((a, b) => b.localeCompare(a));
-      else if (currentGroupMode === 'letter') keys.sort((a, b) => a.localeCompare(b));
-      else if (currentGroupMode === 'level') keys.sort((a, b) => TW_LEVEL_ORDER.indexOf(a) - TW_LEVEL_ORDER.indexOf(b));
-
-      container.innerHTML = keys.map(k => `<div class="space-y-2.5"><div class="flex items-center gap-2 px-1"><h3 class="text-xs font-bold text-stone-500 uppercase tracking-wider">${escapeHtml(k)}</h3><span class="px-2 py-0.5 rounded-full bg-stone-200/80 text-stone-600 text-[10px] font-semibold">${groups.get(k).length}</span><div class="flex-1 h-px bg-stone-200/80"></div></div><div class="space-y-2.5">${groups.get(k).map(renderWordCard).join('')}</div></div>`).join('');
+      container.innerHTML = Array.from(groups.entries()).map(([k, list]) => `
+        <div class="space-y-2.5">
+          <div class="flex items-center gap-2 px-1"><h3 class="text-xs font-bold text-stone-500">${escapeHtml(k)}</h3><span class="px-2 py-0.5 rounded-full bg-stone-200/80 dark:bg-slate-800 text-[10px]">${list.length}</span><div class="flex-1 h-px bg-stone-200/80 dark:bg-slate-800"></div></div>
+          <div class="space-y-2.5">${list.map(renderWordCard).join('')}</div>
+        </div>`).join('');
     }
 
     function renderWordCard(w) {
-      const isExpanded = expandedWordIds.has(w.id);
-      const summaryPills = (w.meanings || []).map((m, idx) => {
-        const c = getMeaningColor(idx);
-        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-xs mr-1.5 mb-1 ${c.pill}"><strong>${escapeHtml(m.partOfSpeech)}</strong> ${escapeHtml(m.definition)}</span>`;
-      }).join('');
+      const exp = expandedWordIds.has(w.id);
+      const pills = (w.meanings || []).map((m, i) => `<span class="inline-flex px-2 py-0.5 rounded-md border text-xs mr-1.5 mb-1 ${getMeaningColor(i).pill}"><strong>${escapeHtml(m.partOfSpeech)}</strong> ${escapeHtml(m.definition)}</span>`).join('');
+      const tagsHtml = (w.tags || []).map(t => `<span class="px-2 py-0.5 rounded-full text-[10px] bg-indigo-50 text-indigo-600">#${escapeHtml(t)}</span>`).join('');
+      const morph = w.morphology || {};
+      const fam = (morph.wordFamily || []).join('、');
+      const coll = (w.collocations || []).join('、');
       return `
-        <article class="bg-white rounded-2xl border border-stone-200/80 shadow-sm overflow-hidden">
+        <article class="bg-white dark:bg-slate-900 rounded-2xl border border-stone-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
           <div class="p-4 flex items-start sm:items-center justify-between gap-3 cursor-pointer" data-action="toggle" data-id="${escapeHtml(w.id)}">
             <div class="min-w-0 flex-1">
-              <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-1.5">
-                <h4 class="text-lg font-bold text-stone-800">${escapeHtml(w.word)}</h4>
+              <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+                <h4 class="text-lg font-bold">${escapeHtml(w.word)}</h4>
                 ${w.phonetic ? `<span class="text-xs text-stone-400 font-mono">${escapeHtml(w.phonetic)}</span>` : ''}
-                ${renderLevelBadgesHtml(w)}
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-stone-100 text-stone-600">${escapeHtml(w.category || '其他')}</span>
+                ${w.wrongCount > 0 ? `<span class="px-2 py-0.5 rounded-full text-[10px] bg-rose-100 text-rose-700 font-semibold">錯 ${w.wrongCount} 次</span>` : ''}
+                ${tagsHtml}
               </div>
-              <div class="flex flex-wrap">${summaryPills || '<span class="text-xs text-stone-400">尚無解釋</span>'}</div>
+              <div class="flex flex-wrap">${pills}</div>
+              ${w.simpleEnglishDef ? `<div class="text-xs text-stone-500 dark:text-slate-400 mt-1">EN: ${escapeHtml(w.simpleEnglishDef)}</div>` : ''}
             </div>
             <div class="flex items-center gap-1 shrink-0">
+              <button data-action="boss" data-id="${escapeHtml(w.id)}" class="w-8 h-8 rounded-lg cursor-pointer ${w.isBoss ? 'text-amber-500 bg-amber-50' : 'text-stone-400 hover:bg-stone-100'}" title="大魔王星號"><i class="fa-solid fa-star text-xs"></i></button>
               <button data-action="speak" data-id="${escapeHtml(w.id)}" class="w-8 h-8 rounded-lg hover:bg-indigo-50 text-stone-400 hover:text-indigo-600 cursor-pointer"><i class="fa-solid fa-volume-high text-xs"></i></button>
-              <button data-action="edit" data-id="${escapeHtml(w.id)}" class="w-8 h-8 rounded-lg hover:bg-stone-100 text-stone-400 hover:text-stone-700 cursor-pointer"><i class="fa-solid fa-pen text-xs"></i></button>
+              <button data-action="edit" data-id="${escapeHtml(w.id)}" class="w-8 h-8 rounded-lg hover:bg-stone-100 text-stone-400 cursor-pointer"><i class="fa-solid fa-pen text-xs"></i></button>
               <button data-action="delete" data-id="${escapeHtml(w.id)}" class="w-8 h-8 rounded-lg hover:bg-rose-50 text-stone-400 hover:text-rose-600 cursor-pointer"><i class="fa-solid fa-trash text-xs"></i></button>
-              <button data-action="toggle" data-id="${escapeHtml(w.id)}" class="w-8 h-8 rounded-lg text-stone-400 cursor-pointer"><i class="fa-solid fa-chevron-${isExpanded ? 'up' : 'down'} text-xs"></i></button>
             </div>
           </div>
-          ${isExpanded ? `<div class="px-4 pb-4 pt-2 border-t border-stone-100 bg-stone-50/50 space-y-2.5 animate-fade-in">
-            ${(w.meanings || []).map((m, idx) => {
-              const c = getMeaningColor(idx);
-              return `<div class="bg-white rounded-xl p-3.5 border border-stone-200/70 ${c.border}"><div class="flex items-center gap-2 mb-1"><span class="px-2 py-0.5 rounded-md text-xs font-bold ${c.badge}">義項 ${idx + 1}・${escapeHtml(m.partOfSpeech)}</span><span class="font-semibold text-stone-800 text-sm">${escapeHtml(m.definition)}</span></div>${m.usage ? `<div class="text-xs rounded-lg px-2.5 py-1.5 mt-2 ${c.tint} text-stone-700"><strong>用法：</strong>${escapeHtml(m.usage)}</div>` : ''}${m.exampleEn ? `<div class="mt-2 pl-3 border-l-2 border-stone-200 text-xs"><div class="text-stone-700 font-medium">${escapeHtml(m.exampleEn)}</div><div class="text-stone-500">${escapeHtml(m.exampleZh)}</div></div>` : ''}</div>`;
-            }).join('')}
-            ${w.grammar ? `<div class="bg-stone-100/80 rounded-xl p-3 text-xs text-stone-700"><strong>文法與延伸：</strong>${escapeHtml(w.grammar)}</div>` : ''}
+          ${exp ? `<div class="px-4 pb-4 pt-2 border-t border-stone-100 dark:border-slate-800 bg-stone-50/50 dark:bg-slate-800/40 space-y-2 text-xs">
+            ${w.mnemonic ? `<div class="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200"><strong>口訣筆記：</strong>${escapeHtml(w.mnemonic)}</div>` : ''}
+            ${coll ? `<div class="p-2.5 rounded-xl bg-sky-50 dark:bg-sky-950/40 text-sky-900 dark:text-sky-200"><strong>常見搭配詞：</strong>${escapeHtml(coll)}</div>` : ''}
+            ${(morph.prefix || morph.root || morph.suffix || fam) ? `<div class="p-2.5 rounded-xl bg-violet-50 dark:bg-violet-950/40 text-violet-900 dark:text-violet-200"><strong>字根字首：</strong>[${escapeHtml(morph.prefix || '-')}] + [${escapeHtml(morph.root || '-')}] + [${escapeHtml(morph.suffix || '-')}]${fam ? `｜詞族：${escapeHtml(fam)}` : ''}</div>` : ''}
+            ${(w.meanings || []).map((m, i) => `<div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-stone-200/70 dark:border-slate-800 ${getMeaningColor(i).border}"><div class="font-bold">${escapeHtml(m.partOfSpeech)} ${escapeHtml(m.definition)}</div>${m.exampleEn ? `<div class="mt-1 text-stone-600 dark:text-slate-300">${escapeHtml(m.exampleEn)} — ${escapeHtml(m.exampleZh)}</div>` : ''}</div>`).join('')}
           </div>` : ''}
         </article>`;
     }
 
-    function toggleWordExpand(id) { if (expandedWordIds.has(id)) expandedWordIds.delete(id); else expandedWordIds.add(id); renderWordList(); }
-    async function deleteWord(id) {
-      const t = words.find(w => w.id === id); if (!t || !(await askConfirm('刪除單字', `確定刪除「${t.word}」？`))) return;
-      words = words.filter(w => w.id !== id); expandedWordIds.delete(id); persistAll(); renderWordList();
-    }
-
     function openEditModal(id) {
       const w = words.find(x => x.id === id); if (!w) return;
-      document.getElementById('editWordId').value = w.id; document.getElementById('editWordText').value = w.word; document.getElementById('editPhonetic').value = w.phonetic || '';
-      document.getElementById('editTwLevel').value = TW_LEVEL_ORDER.includes(w.twLevel) ? w.twLevel : '未分級';
-      document.getElementById('editGeptLevel').value = GEPT_LEVEL_ORDER.includes(w.geptLevel) ? w.geptLevel : '未分級';
-      document.getElementById('editCategory').value = w.category || ''; document.getElementById('editGrammar').value = w.grammar || '';
-      document.getElementById('editMeaningsList').innerHTML = (w.meanings || []).map((m, idx) => {
-        const c = getMeaningColor(idx);
-        return `<div class="p-3 rounded-xl bg-stone-50 border border-stone-200 ${c.border} space-y-2 edit-meaning-item"><span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold ${c.badge}">意思 ${idx + 1}</span><div class="grid grid-cols-3 gap-2"><input data-field="partOfSpeech" value="${escapeHtml(m.partOfSpeech)}" class="px-2.5 py-1.5 rounded-lg border border-stone-300 text-xs" /><input data-field="definition" value="${escapeHtml(m.definition)}" class="col-span-2 px-2.5 py-1.5 rounded-lg border border-stone-300 text-xs" /></div><input data-field="usage" value="${escapeHtml(m.usage)}" class="w-full px-2.5 py-1.5 rounded-lg border border-stone-300 text-xs" /><input data-field="exampleEn" value="${escapeHtml(m.exampleEn)}" class="w-full px-2.5 py-1.5 rounded-lg border border-stone-300 text-xs" /><input data-field="exampleZh" value="${escapeHtml(m.exampleZh)}" class="w-full px-2.5 py-1.5 rounded-lg border border-stone-300 text-xs" /></div>`;
-      }).join('');
+      document.getElementById('editWordId').value = w.id;
+      document.getElementById('editWordText').value = w.word;
+      document.getElementById('editPhonetic').value = w.phonetic || '';
+      document.getElementById('editSimpleDef').value = w.simpleEnglishDef || '';
+      document.getElementById('editMnemonic').value = w.mnemonic || '';
+      document.getElementById('editTags').value = (w.tags || []).join(', ');
+      document.getElementById('editCollocations').value = (w.collocations || []).join(', ');
+      document.getElementById('editPrefix').value = w.morphology?.prefix || '';
+      document.getElementById('editRoot').value = w.morphology?.root || '';
+      document.getElementById('editSuffix').value = w.morphology?.suffix || '';
+      document.getElementById('editWordFamily').value = (w.morphology?.wordFamily || []).join(', ');
       document.getElementById('editModal').classList.remove('hidden');
     }
     function closeEditModal() { document.getElementById('editModal').classList.add('hidden'); }
     function saveEditedWord() {
       const w = words.find(x => x.id === document.getElementById('editWordId').value); if (!w) return;
+      const splitList = (id) => document.getElementById(id).value.split(/[,，]+/).map(s => s.trim()).filter(Boolean);
       w.word = document.getElementById('editWordText').value.trim() || w.word;
       w.phonetic = document.getElementById('editPhonetic').value.trim();
-      w.twLevel = document.getElementById('editTwLevel').value; w.geptLevel = document.getElementById('editGeptLevel').value;
-      w.category = document.getElementById('editCategory').value.trim() || '其他'; w.grammar = document.getElementById('editGrammar').value.trim();
-      w.meanings = Array.from(document.querySelectorAll('.edit-meaning-item')).map(el => ({
-        partOfSpeech: el.querySelector('[data-field="partOfSpeech"]').value.trim(),
-        definition: el.querySelector('[data-field="definition"]').value.trim(),
-        usage: el.querySelector('[data-field="usage"]').value.trim(),
-        exampleEn: el.querySelector('[data-field="exampleEn"]').value.trim(),
-        exampleZh: el.querySelector('[data-field="exampleZh"]').value.trim()
-      }));
-      persistAll(); renderWordList(); closeEditModal(); showToast('已更新單字資料', 'success');
+      w.simpleEnglishDef = document.getElementById('editSimpleDef').value.trim();
+      w.mnemonic = document.getElementById('editMnemonic').value.trim();
+      w.tags = splitList('editTags');
+      w.collocations = splitList('editCollocations');
+      w.morphology = {
+        prefix: document.getElementById('editPrefix').value.trim(),
+        root: document.getElementById('editRoot').value.trim(),
+        suffix: document.getElementById('editSuffix').value.trim(),
+        wordFamily: splitList('editWordFamily')
+      };
+      persistAll(); closeEditModal(); showToast('已更新單字資料', 'success');
+    }
+    async function deleteWord(id) {
+      const w = words.find(x => x.id === id); if (!w || !(await askConfirm('刪除單字', `確定刪除「${w.word}」？`))) return;
+      words = words.filter(x => x.id !== id); persistAll();
+    }
+
+    function recordPracticeToday(type, isCorrect = null) {
+      const today = getTodayStr();
+      if (stats.lastPracticeDate !== today) { stats.streak = (stats.lastPracticeDate && Math.round((new Date(today) - new Date(stats.lastPracticeDate)) / 86400000) === 1) ? stats.streak + 1 : 1; stats.lastPracticeDate = today; }
+      stats.dailyHistory[today] = (stats.dailyHistory[today] || 0) + 1;
+      stats.totalPractices = (stats.totalPractices || 0) + 1;
+      if (type === 'quiz' && isCorrect !== null) { stats.quizTotal++; if (isCorrect) stats.quizCorrect++; }
+      if ((type === 'spelling' || type === 'cloze') && isCorrect !== null) { stats.spellingTotal++; if (isCorrect) stats.spellingCorrect++; }
+      if (type === 'sentence') stats.sentenceCount++;
+      persistAll();
     }
 
     function initPracticeView() {
-      const empty = words.length === 0;
+      const pool = getPracticePool();
+      const empty = pool.length === 0;
       document.getElementById('practiceEmpty').classList.toggle('hidden', !empty);
-      ['flashcardArea', 'quizArea', 'spellingArea', 'clozeArea', 'sentenceArea'].forEach(id => { if (empty) document.getElementById(id).classList.add('hidden'); });
+      ['flashcardArea', 'quizArea', 'spellingArea', 'clozeArea', 'matchingArea', 'sentenceArea'].forEach(id => { if (empty) document.getElementById(id).classList.add('hidden'); });
       if (!empty) switchPracticeMode(practiceMode);
     }
 
     function switchPracticeMode(mode) {
       practiceMode = mode;
-      document.querySelectorAll('.practice-mode-btn').forEach(btn => {
-        const active = btn.dataset.mode === mode;
-        btn.className = `practice-mode-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer ${active ? 'bg-indigo-600 text-white shadow-sm' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'}`;
-      });
-      document.getElementById('flashcardArea').classList.toggle('hidden', mode !== 'flashcard');
-      document.getElementById('quizArea').classList.toggle('hidden', mode !== 'quiz');
-      document.getElementById('spellingArea').classList.toggle('hidden', mode !== 'spelling');
-      document.getElementById('clozeArea').classList.toggle('hidden', mode !== 'cloze');
-      document.getElementById('sentenceArea').classList.toggle('hidden', mode !== 'sentence');
-
+      document.querySelectorAll('.practice-mode-btn').forEach(b => b.className = `practice-mode-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer ${b.dataset.mode === mode ? 'bg-indigo-600 text-white shadow-sm' : 'bg-stone-100 dark:bg-slate-800'}`);
+      ['flashcard', 'quiz', 'spelling', 'cloze', 'matching', 'sentence'].forEach(m => document.getElementById(`${m}Area`).classList.toggle('hidden', m !== mode));
       if (mode === 'flashcard') initFlashcardSession();
       else if (mode === 'quiz') initQuizSession();
       else if (mode === 'spelling') { setDictationMode(dictationMode); nextSpellingQuestion(); }
       else if (mode === 'cloze') nextClozeQuestion();
+      else if (mode === 'matching') initMatchingGame();
       else if (mode === 'sentence') pickSentenceTarget();
     }
 
-    function initFlashcardSession() {
-      fcQueue = fcAllMode ? [...words] : getDueWords().slice(0, Math.max(0, (settings.dailyGoal || 10) - getTodayDoneCount()));
-      document.getElementById('fcAllModeBtn').textContent = fcAllMode ? '只複習今日待辦單字' : '切換為練習全部單字';
-      showNextFlashcard();
-    }
+    function initFlashcardSession() { fcQueue = [...getPracticePool()]; showNextFlashcard(); }
     function showNextFlashcard() {
       const done = fcQueue.length === 0;
       document.getElementById('fcDoneCard').classList.toggle('hidden', !done);
@@ -979,238 +1286,171 @@
       document.getElementById('fcRatingButtons').classList.toggle('hidden', done);
       if (done) return;
       currentFcWord = fcQueue[0]; isFcFlipped = false; document.getElementById('flashcardInner').classList.remove('is-flipped');
-      document.getElementById('fcProgress').textContent = `本輪剩餘 ${fcQueue.length} 個單字`;
+      document.getElementById('fcProgress').textContent = `本輪剩餘 ${fcQueue.length} 個`;
       document.getElementById('fcCategoryBadge').textContent = currentFcWord.category || '其他';
-      document.getElementById('fcFrontLevelBadges').innerHTML = renderLevelBadgesHtml(currentFcWord);
-      document.getElementById('fcBackLevelBadges').innerHTML = renderLevelBadgesHtml(currentFcWord);
-      document.getElementById('fcWord').textContent = currentFcWord.word; document.getElementById('fcPhonetic').textContent = currentFcWord.phonetic || '';
-      document.getElementById('fcBackWord').textContent = currentFcWord.word; document.getElementById('fcBackPhonetic').textContent = currentFcWord.phonetic || '';
-      document.getElementById('fcBackContent').innerHTML = (currentFcWord.meanings || []).map((m, idx) => {
-        const c = getMeaningColor(idx);
-        return `<div class="p-3 rounded-xl bg-stone-50 border border-stone-100 ${c.border}"><span class="px-1.5 py-0.5 rounded text-[11px] font-bold mr-1 ${c.badge}">${escapeHtml(m.partOfSpeech)}</span><strong class="text-stone-800">${escapeHtml(m.definition)}</strong>${m.exampleEn ? `<div class="text-xs text-stone-600 mt-1 italic">${escapeHtml(m.exampleEn)}</div>` : ''}</div>`;
-      }).join('');
+      document.getElementById('fcWord').textContent = currentFcWord.word;
+      document.getElementById('fcPhonetic').textContent = currentFcWord.phonetic || '';
+      document.getElementById('fcBackWord').textContent = currentFcWord.word;
+      document.getElementById('fcBackContent').innerHTML = `
+        ${currentFcWord.simpleEnglishDef ? `<div class="p-2.5 rounded-xl bg-indigo-50 text-indigo-900 text-xs"><strong>全英簡易解釋：</strong>${escapeHtml(currentFcWord.simpleEnglishDef)}</div>` : ''}
+        ${currentFcWord.mnemonic ? `<div class="p-2.5 rounded-xl bg-amber-50 text-amber-900 text-xs"><strong>口訣：</strong>${escapeHtml(currentFcWord.mnemonic)}</div>` : ''}
+        ${(currentFcWord.meanings || []).map((m, i) => `<div class="p-2.5 rounded-xl border ${getMeaningColor(i).border}"><strong>${escapeHtml(m.partOfSpeech)}</strong> ${escapeHtml(m.definition)}</div>`).join('')}`;
     }
-    function flipFlashcard() { isFcFlipped = !isFcFlipped; document.getElementById('flashcardInner').classList.toggle('is-flipped', isFcFlipped); }
+    function flipFlashcard() {
+      isFcFlipped = !isFcFlipped;
+      document.getElementById('flashcardInner').classList.toggle('is-flipped', isFcFlipped);
+      if (isFcFlipped && settings.autoSpeakFlip && currentFcWord) speakText(currentFcWord.word);
+    }
     function rateFlashcard(q) {
       if (!currentFcWord) return; recordPracticeToday('flashcard');
       const w = words.find(x => x.id === currentFcWord.id);
       if (w) {
-        if (q === 0) { w.repetition = 0; w.interval = 0; w.nextReview = Date.now(); fcQueue.shift(); fcQueue.push(currentFcWord); }
-        else if (q === 1) { w.interval = 1; w.nextReview = Date.now() + 86400000; fcQueue.shift(); }
-        else { w.repetition = (w.repetition || 0) + 1; w.interval = w.repetition === 1 ? 3 : Math.round((w.interval || 3) * (w.easeFactor || 2.5)); w.nextReview = Date.now() + w.interval * 86400000; fcQueue.shift(); }
+        if (q === 0) { w.interval = 0; w.wrongCount = (w.wrongCount || 0) + 1; fcQueue.push(fcQueue.shift()); }
+        else { w.interval = q === 1 ? 1 : Math.max(3, (w.interval || 1) * 2); if (q === 2) w.wrongCount = 0; fcQueue.shift(); }
         persistAll();
-      } else fcQueue.shift();
+      }
       showNextFlashcard();
     }
 
     function initQuizSession() { const ok = words.length >= 4; document.getElementById('quizNotEnough').classList.toggle('hidden', ok); document.getElementById('quizCard').classList.toggle('hidden', !ok); if (ok) nextQuizQuestion(); }
     function nextQuizQuestion() {
-      quizAnswered = false; currentQuizWord = words[Math.floor(Math.random() * words.length)];
+      const pool = getPracticePool(); quizAnswered = false;
+      currentQuizWord = pool[Math.floor(Math.random() * pool.length)];
       const opts = [currentQuizWord, ...words.filter(w => w.id !== currentQuizWord.id).sort(() => Math.random() - 0.5).slice(0, 3)].sort(() => Math.random() - 0.5);
       document.getElementById('quizWord').textContent = currentQuizWord.word; document.getElementById('quizFeedback').classList.add('hidden');
       const c = document.getElementById('quizOptions');
-      c.innerHTML = opts.map((opt, idx) => `<button data-opt-id="${escapeHtml(opt.id)}" class="quiz-opt-btn w-full text-left px-4 py-3.5 rounded-2xl border text-sm font-medium cursor-pointer ${getMeaningColor(idx).pill}">${escapeHtml(opt.meanings?.[0] ? `${opt.meanings[0].partOfSpeech} ${opt.meanings[0].definition}` : '（無解釋）')}</button>`).join('');
-      c.querySelectorAll('.quiz-opt-btn').forEach(btn => btn.addEventListener('click', () => selectQuizOption(btn.dataset.optId, btn)));
-    }
-    function selectQuizOption(selectedId, btn) {
-      if (quizAnswered) return; quizAnswered = true; quizTotalCount++;
-      const ok = selectedId === currentQuizWord.id; if (ok) quizCorrectCount++;
-      recordPracticeToday('quiz', ok); document.getElementById('quizScoreText').textContent = `答對 ${quizCorrectCount} / ${quizTotalCount}`;
-      document.querySelectorAll('.quiz-opt-btn').forEach(b => {
-        b.disabled = true;
-        if (b.dataset.optId === currentQuizWord.id) b.className = 'quiz-opt-btn w-full text-left px-4 py-3.5 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-sm font-bold text-emerald-800';
-        else if (b === btn && !ok) b.className = 'quiz-opt-btn w-full text-left px-4 py-3.5 rounded-2xl border-2 border-rose-400 bg-rose-50 text-sm font-medium text-rose-800';
-      });
-      const fb = document.getElementById('quizFeedback'); fb.classList.remove('hidden');
-      fb.className = `p-4 rounded-2xl text-sm flex items-center justify-between gap-3 ${ok ? 'bg-emerald-50 text-emerald-800' : 'bg-rose-50 text-rose-800'}`;
-      fb.innerHTML = `<span>${ok ? '答對了！' : `正確答案：${escapeHtml(currentQuizWord.word)}`}</span><button onclick="nextQuizQuestion()" class="px-3.5 py-1.5 rounded-xl bg-white text-xs font-semibold cursor-pointer">下一題 →</button>`;
+      c.innerHTML = opts.map((o, i) => `<button data-id="${escapeHtml(o.id)}" class="quiz-opt w-full text-left px-4 py-3.5 rounded-2xl border text-sm font-medium cursor-pointer ${getMeaningColor(i).pill}">${escapeHtml(o.meanings?.[0] ? `${o.meanings[0].partOfSpeech} ${o.meanings[0].definition}` : '無解釋')}</button>`).join('');
+      c.querySelectorAll('.quiz-opt').forEach(btn => btn.addEventListener('click', () => {
+        if (quizAnswered) return; quizAnswered = true; quizTotalCount++;
+        const ok = btn.dataset.id === currentQuizWord.id;
+        if (ok) { quizCorrectCount++; currentQuizWord.wrongCount = 0; } else markWrongWord(currentQuizWord.id);
+        recordPracticeToday('quiz', ok); document.getElementById('quizScoreText').textContent = `答對 ${quizCorrectCount} / ${quizTotalCount}`;
+        const fb = document.getElementById('quizFeedback'); fb.classList.remove('hidden');
+        fb.className = `p-4 rounded-2xl text-sm flex items-center justify-between ${ok ? 'bg-emerald-50 text-emerald-800' : 'bg-rose-50 text-rose-800'}`;
+        fb.innerHTML = `<span>${ok ? '答對了！' : `已收錄錯題本｜正確：${escapeHtml(currentQuizWord.word)}`}</span><button onclick="nextQuizQuestion()" class="px-3 py-1 rounded-xl bg-white text-xs font-semibold cursor-pointer">下一題</button>`;
+      }));
     }
 
-    function setDictationMode(mode) {
-      dictationMode = mode;
-      document.querySelectorAll('.dict-mode-btn').forEach(b => {
-        const active = b.dataset.dictMode === mode;
-        b.className = `dict-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${active ? 'bg-indigo-600 text-white' : 'bg-stone-100 text-stone-600'}`;
-      });
-      nextSpellingQuestion();
-    }
-
+    function setDictationMode(m) { dictationMode = m; document.querySelectorAll('.dict-mode-btn').forEach(b => b.className = `dict-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${b.dataset.dictMode === m ? 'bg-indigo-600 text-white' : 'bg-stone-100 dark:bg-slate-800'}`); nextSpellingQuestion(); }
     function nextSpellingQuestion() {
-      spellingAnswered = false; spellingHintShown = false;
-      currentSpellingWord = words[Math.floor(Math.random() * words.length)];
-      document.getElementById('spellingBadges').innerHTML = renderLevelBadgesHtml(currentSpellingWord);
-      document.getElementById('spellingLetterHint').classList.add('hidden');
-      document.getElementById('spellingInput').value = ''; document.getElementById('spellingInput').disabled = false; document.getElementById('spellingSubmitBtn').disabled = false;
-      document.getElementById('spellingFeedback').classList.add('hidden');
-
-      const label = document.getElementById('spellingPromptLabel');
-      const hint = document.getElementById('spellingMeaningHint');
-      const input = document.getElementById('spellingInput');
-
-      if (dictationMode === 'audio_only') {
-        label.textContent = '純聽力模式：請聽發音，拼出英文單字';
-        hint.textContent = '🎧（已隱藏文字提示）';
-        input.placeholder = '輸入英文單字...';
-        speakText(currentSpellingWord.word, 'en-US');
-      } else if (dictationMode === 'zh_to_en') {
-        label.textContent = '看繁中寫英文：請依中文意思拼出英文';
-        hint.innerHTML = (currentSpellingWord.meanings || []).slice(0, 2).map((m, idx) => `<span class="px-2 py-0.5 rounded text-sm mr-1 ${getMeaningColor(idx).pill}">${escapeHtml(m.partOfSpeech)} ${escapeHtml(m.definition)}</span>`).join('');
-        input.placeholder = '輸入英文單字...';
-      } else {
-        label.textContent = '看英文寫繁中：請輸入中文意思';
-        hint.textContent = currentSpellingWord.word;
-        input.placeholder = '輸入繁體中文意思...';
-      }
+      const pool = getPracticePool(); spellingAnswered = false; spellingHintShown = false;
+      currentSpellingWord = pool[Math.floor(Math.random() * pool.length)];
+      document.getElementById('spellingInput').value = ''; document.getElementById('spellingInput').disabled = false; document.getElementById('spellingFeedback').classList.add('hidden');
+      if (dictationMode === 'audio_only') { document.getElementById('spellingPromptLabel').textContent = '純聽力'; document.getElementById('spellingMeaningHint').textContent = '🎧'; speakText(currentSpellingWord.word); }
+      else if (dictationMode === 'zh_to_en') { document.getElementById('spellingPromptLabel').textContent = '看繁中寫英文'; document.getElementById('spellingMeaningHint').textContent = currentSpellingWord.meanings?.[0]?.definition || ''; }
+      else { document.getElementById('spellingPromptLabel').textContent = '看英文寫繁中'; document.getElementById('spellingMeaningHint').textContent = currentSpellingWord.word; }
     }
-
     function toggleSpellingLetterHint() {
-      if (!currentSpellingWord) return;
       const el = document.getElementById('spellingLetterHint'); spellingHintShown = !spellingHintShown;
-      if (dictationMode === 'en_to_zh') {
-        el.textContent = `詞性提示：${(currentSpellingWord.meanings || []).map(m => m.partOfSpeech).filter(Boolean).join(' / ') || '無'}`;
-      } else {
-        const w = currentSpellingWord.word;
-        el.textContent = w.split('').map((ch, i) => (i === 0 || ' -\''.includes(ch) ? ch : '_')).join(' ');
-      }
+      const w = currentSpellingWord.word;
+      el.textContent = w.split('').map((ch, i) => (i === 0 || ' -'.includes(ch) ? ch : '_')).join(' ');
       el.classList.toggle('hidden', !spellingHintShown);
     }
-
     function handleSpellingSubmit(e) {
-      e.preventDefault();
-      if (spellingAnswered || !currentSpellingWord) return;
+      e.preventDefault(); if (spellingAnswered || !currentSpellingWord) return;
       const val = document.getElementById('spellingInput').value.trim(); if (!val) return;
       spellingAnswered = true; spellingSessionTotal++;
-
-      let ok = false;
-      if (dictationMode === 'en_to_zh') {
-        const defs = (currentSpellingWord.meanings || []).map(m => (m.definition || '').toLowerCase());
-        ok = defs.some(d => d.includes(val.toLowerCase()) || val.toLowerCase().includes(d.split(/[；;，,]/)[0].trim()));
-      } else {
-        ok = val.toLowerCase() === currentSpellingWord.word.trim().toLowerCase();
-      }
-      if (ok) spellingSessionCorrect++;
-      recordPracticeToday('spelling', ok);
-      document.getElementById('spellingScoreText').textContent = `答對 ${spellingSessionCorrect} / ${spellingSessionTotal}`;
-      document.getElementById('spellingInput').disabled = true; document.getElementById('spellingSubmitBtn').disabled = true;
-
-      const defsText = (currentSpellingWord.meanings || []).map((m, idx) => `<span class="px-2 py-0.5 rounded text-xs mr-1 ${getMeaningColor(idx).pill}">${escapeHtml(m.partOfSpeech)} ${escapeHtml(m.definition)}</span>`).join('');
+      const ok = dictationMode === 'en_to_zh' ? (currentSpellingWord.meanings || []).some(m => (m.definition || '').includes(val)) : val.toLowerCase() === currentSpellingWord.word.toLowerCase();
+      if (ok) { spellingSessionCorrect++; currentSpellingWord.wrongCount = 0; } else markWrongWord(currentSpellingWord.id);
+      recordPracticeToday('spelling', ok); document.getElementById('spellingScoreText').textContent = `答對 ${spellingSessionCorrect} / ${spellingSessionTotal}`;
       const fb = document.getElementById('spellingFeedback'); fb.classList.remove('hidden');
-      fb.className = `p-4 rounded-2xl space-y-2 border ${ok ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-rose-50 border-rose-200 text-rose-900'}`;
-      fb.innerHTML = `<div class="flex items-center justify-between"><span class="font-bold text-sm">${ok ? '正確！' : '再接再厲！'}</span><button onclick="nextSpellingQuestion()" class="px-3 py-1 rounded-xl bg-white text-xs font-semibold cursor-pointer">下一題 →</button></div><div class="text-xs font-mono">英文：<strong>${escapeHtml(currentSpellingWord.word)}</strong> ${escapeHtml(currentSpellingWord.phonetic || '')}</div><div class="flex flex-wrap">${defsText}</div>`;
+      fb.className = `p-4 rounded-2xl border ${ok ? 'bg-emerald-50 text-emerald-900' : 'bg-rose-50 text-rose-900'}`;
+      fb.innerHTML = `<div class="flex justify-between items-center"><strong>${ok ? '正確！' : `已收錄錯題本｜答案：${escapeHtml(currentSpellingWord.word)}`}</strong><button onclick="nextSpellingQuestion()" class="px-3 py-1 rounded-xl bg-white text-xs cursor-pointer">下一題</button></div>`;
     }
 
     function nextClozeQuestion() {
-      clozeAnswered = false;
-      const w = words[Math.floor(Math.random() * words.length)];
-      const mWithEx = (w.meanings || []).find(m => m.exampleEn && m.exampleEn.toLowerCase().includes(w.word.toLowerCase()));
-      const baseSentence = mWithEx ? mWithEx.exampleEn : `Please use "${w.word}" in this blank.`;
-      const translation = mWithEx ? mWithEx.exampleZh : '';
-      const regex = new RegExp(w.word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
-      const masked = regex.test(baseSentence) ? baseSentence.replace(regex, '_____') : `${baseSentence}（填入：_____）`;
-
-      currentClozeItem = { wordObj: w, masked, translation, hint: (w.meanings || []).map(m => `${m.partOfSpeech} ${m.definition}`).join('；') };
-      document.getElementById('clozeBadges').innerHTML = renderLevelBadgesHtml(w);
-      document.getElementById('clozeSentence').textContent = masked;
-      document.getElementById('clozeTranslation').textContent = translation || '';
-      document.getElementById('clozeHintBox').classList.add('hidden');
-      document.getElementById('clozeHintBox').textContent = currentClozeItem.hint;
-      document.getElementById('clozeInput').value = ''; document.getElementById('clozeInput').disabled = false; document.getElementById('clozeSubmitBtn').disabled = false;
-      document.getElementById('clozeFeedback').classList.add('hidden');
+      const pool = getPracticePool(); clozeAnswered = false;
+      const w = pool[Math.floor(Math.random() * pool.length)];
+      const m = (w.meanings || []).find(x => x.exampleEn);
+      const sent = m ? m.exampleEn.replace(new RegExp(w.word, 'gi'), '_____') : `Use "${w.word}" here: _____`;
+      currentClozeItem = { w, sent, tr: m?.exampleZh || '' };
+      document.getElementById('clozeSentence').textContent = sent; document.getElementById('clozeTranslation').textContent = currentClozeItem.tr;
+      document.getElementById('clozeHintBox').classList.add('hidden'); document.getElementById('clozeHintBox').textContent = w.simpleEnglishDef || w.meanings?.[0]?.definition || '';
+      document.getElementById('clozeInput').value = ''; document.getElementById('clozeFeedback').classList.add('hidden');
     }
-    function toggleClozeHint() { document.getElementById('clozeHintBox').classList.toggle('hidden'); }
     function handleClozeSubmit(e) {
-      e.preventDefault();
-      if (clozeAnswered || !currentClozeItem) return;
+      e.preventDefault(); if (clozeAnswered || !currentClozeItem) return;
       const val = document.getElementById('clozeInput').value.trim(); if (!val) return;
       clozeAnswered = true; clozeSessionTotal++;
-      const ok = val.toLowerCase() === currentClozeItem.wordObj.word.trim().toLowerCase();
-      if (ok) clozeSessionCorrect++;
-      recordPracticeToday('cloze', ok);
-      document.getElementById('clozeScoreText').textContent = `答對 ${clozeSessionCorrect} / ${clozeSessionTotal}`;
-      document.getElementById('clozeInput').disabled = true; document.getElementById('clozeSubmitBtn').disabled = true;
+      const ok = val.toLowerCase() === currentClozeItem.w.word.toLowerCase();
+      if (ok) { clozeSessionCorrect++; currentClozeItem.w.wrongCount = 0; } else markWrongWord(currentClozeItem.w.id);
+      recordPracticeToday('cloze', ok); document.getElementById('clozeScoreText').textContent = `答對 ${clozeSessionCorrect} / ${clozeSessionTotal}`;
       const fb = document.getElementById('clozeFeedback'); fb.classList.remove('hidden');
-      fb.className = `p-4 rounded-2xl space-y-1.5 border ${ok ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-rose-50 border-rose-200 text-rose-900'}`;
-      fb.innerHTML = `<div class="flex items-center justify-between"><span class="font-bold text-sm">${ok ? '填空正確！' : `正確答案：${escapeHtml(currentClozeItem.wordObj.word)}`}</span><button onclick="nextClozeQuestion()" class="px-3 py-1 rounded-xl bg-white text-xs font-semibold cursor-pointer">下一題 →</button></div><div class="text-xs text-stone-600">${escapeHtml(currentClozeItem.hint)}</div>`;
+      fb.className = `p-4 rounded-2xl border ${ok ? 'bg-emerald-50 text-emerald-900' : 'bg-rose-50 text-rose-900'}`;
+      fb.innerHTML = `<div class="flex justify-between items-center"><strong>${ok ? '填空正確！' : `答案：${escapeHtml(currentClozeItem.w.word)}`}</strong><button onclick="nextClozeQuestion()" class="px-3 py-1 rounded-xl bg-white text-xs cursor-pointer">下一題</button></div>`;
     }
 
-    function pickSentenceTarget() {
-      currentSentenceWord = words[Math.floor(Math.random() * words.length)];
-      document.getElementById('sentenceBadges').innerHTML = renderLevelBadgesHtml(currentSentenceWord);
-      document.getElementById('sentenceTargetWord').textContent = currentSentenceWord.word;
-      document.getElementById('sentenceMeanings').innerHTML = (currentSentenceWord.meanings || []).map((m, idx) => `<span class="px-2 py-0.5 rounded text-xs ${getMeaningColor(idx).pill}">${escapeHtml(m.partOfSpeech)} ${escapeHtml(m.definition)}</span>`).join('');
-      document.getElementById('sentenceCountText').textContent = `${stats.sentenceCount || 0} 句`;
-      document.getElementById('sentenceInput').value = '';
-      document.getElementById('sentenceFeedback').classList.add('hidden');
+    // 5. 配對消消樂
+    function initMatchingGame() {
+      const pool = [...getPracticePool()].sort(() => Math.random() - 0.5).slice(0, Math.min(8, Math.max(2, getPracticePool().length)));
+      const count = Math.min(pool.length, 8);
+      const picked = pool.slice(0, count);
+      matchSelected = null; matchRemainingCount = count; matchMovesCount = 0;
+      document.getElementById('matchRemaining').textContent = matchRemainingCount;
+      document.getElementById('matchMoves').textContent = 0;
+      document.getElementById('matchDoneBanner').classList.add('hidden');
+      const tiles = [];
+      picked.forEach(w => {
+        tiles.push({ pairId: w.id, side: 'en', text: w.word });
+        tiles.push({ pairId: w.id, side: 'zh', text: w.meanings?.[0]?.definition || w.simpleEnglishDef || '解釋' });
+      });
+      tiles.sort(() => Math.random() - 0.5);
+      const grid = document.getElementById('matchGrid');
+      grid.innerHTML = tiles.map((t, idx) => `<button data-idx="${idx}" data-pair="${escapeHtml(t.pairId)}" data-side="${t.side}" class="match-tile p-3 rounded-2xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 text-xs sm:text-sm font-semibold cursor-pointer min-h-[64px]">${escapeHtml(t.text)}</button>`).join('');
+      grid.querySelectorAll('.match-tile').forEach(btn => btn.addEventListener('click', () => handleMatchClick(btn)));
     }
-
-    async function handleSentenceSubmit(e) {
-      e.preventDefault();
-      if (!currentSentenceWord) return;
-      const sent = document.getElementById('sentenceInput').value.trim();
-      if (!sent) return showToast('請先輸入造句', 'warning');
-      if (!settings.apiKey) { showToast('請先在設定輸入 Gemini API Key', 'warning'); openSettingsModal(); return; }
-
-      const btn = document.getElementById('sentenceSubmitBtn'), status = document.getElementById('sentenceStatus');
-      btn.disabled = true; status.classList.remove('hidden');
-      try {
-        const defs = (currentSentenceWord.meanings || []).map(m => `${m.partOfSpeech} ${m.definition}`).join('；');
-        const r = await callGeminiJson(`你是台灣英文作文老師。學生用單字「${currentSentenceWord.word}」（意思：${defs}）造句：「${sent}」。
-請嚴格回傳 JSON：{"accuracyScore":0到100整數,"usesTargetWord":true或false,"diagnosis":"繁體中文簡評文法與語意","improvementTips":"繁體中文具體修改教學","improvedSentence":"更道地的英文句子","improvedZh":"繁體中文翻譯"}`);
-        recordPracticeToday('sentence');
-        document.getElementById('sentenceCountText').textContent = `${stats.sentenceCount || 0} 句`;
-        const fb = document.getElementById('sentenceFeedback'); fb.classList.remove('hidden');
-        fb.innerHTML = `
-          <div class="flex items-center justify-between"><span class="font-bold text-indigo-900">AI 判別正確率：<span class="text-2xl text-indigo-600">${escapeHtml(r.accuracyScore)}%</span></span><span class="px-2.5 py-1 rounded-full text-xs font-semibold ${r.usesTargetWord ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${r.usesTargetWord ? '有正確使用單字' : '未正確使用目標單字'}</span></div>
-          <div class="text-stone-700"><strong>診斷：</strong>${escapeHtml(r.diagnosis)}</div>
-          <div class="text-amber-900 bg-amber-50 p-3 rounded-xl border border-amber-200"><strong>怎麼改比較好：</strong>${escapeHtml(r.improvementTips)}</div>
-          <div class="bg-white p-3 rounded-xl border border-indigo-100"><div class="text-xs text-stone-400 mb-0.5">建議改寫句</div><div class="font-semibold text-stone-800">${escapeHtml(r.improvedSentence)}</div><div class="text-xs text-stone-500 mt-0.5">${escapeHtml(r.improvedZh)}</div></div>
-        `;
-      } catch (err) {
-        showToast(`批改失敗：${err.message}`, 'error');
-      } finally {
-        btn.disabled = false; status.classList.add('hidden');
+    function handleMatchClick(btn) {
+      if (btn.dataset.matched === '1' || btn === matchSelected) return;
+      btn.classList.add('ring-2', 'ring-indigo-500', 'bg-indigo-50');
+      if (!matchSelected) { matchSelected = btn; return; }
+      matchMovesCount++; document.getElementById('matchMoves').textContent = matchMovesCount;
+      const prev = matchSelected; matchSelected = null;
+      if (prev.dataset.pair === btn.dataset.pair && prev.dataset.side !== btn.dataset.side) {
+        prev.dataset.matched = btn.dataset.matched = '1';
+        prev.className = btn.className = 'match-tile p-3 rounded-2xl bg-emerald-100 text-emerald-800 opacity-40 text-xs sm:text-sm font-semibold min-h-[64px]';
+        matchRemainingCount--; document.getElementById('matchRemaining').textContent = matchRemainingCount;
+        recordPracticeToday('matching');
+        if (matchRemainingCount === 0) document.getElementById('matchDoneBanner').classList.remove('hidden');
+      } else {
+        setTimeout(() => { prev.classList.remove('ring-2', 'ring-indigo-500', 'bg-indigo-50'); btn.classList.remove('ring-2', 'ring-indigo-500', 'bg-indigo-50'); }, 350);
       }
     }
 
-    function renderHorizontalBarList(id, items, total) {
-      const el = document.getElementById(id);
-      if (!total || !items.length) { el.innerHTML = `<div class="text-xs text-stone-400 text-center py-4">尚無資料</div>`; return; }
-      const colors = ['bg-indigo-500', 'bg-emerald-500', 'bg-amber-500', 'bg-rose-500', 'bg-sky-500', 'bg-violet-500'];
-      el.innerHTML = items.map(({ label, count }, idx) => {
-        const pct = Math.round((count / total) * 100);
-        return `<div class="space-y-1"><div class="flex justify-between text-xs"><span class="font-semibold text-stone-700">${escapeHtml(label)}</span><span class="text-stone-500">${count} (${pct}%)</span></div><div class="w-full h-2.5 bg-stone-100 rounded-full overflow-hidden"><div class="h-full ${colors[idx % colors.length]}" style="width:${pct}%"></div></div></div>`;
-      }).join('');
+    function pickSentenceTarget() {
+      const pool = getPracticePool();
+      currentSentenceWord = pool[Math.floor(Math.random() * pool.length)];
+      document.getElementById('sentenceTargetWord').textContent = currentSentenceWord.word;
+      document.getElementById('sentenceMeanings').innerHTML = (currentSentenceWord.meanings || []).map((m, i) => `<span class="px-2 py-0.5 rounded text-xs ${getMeaningColor(i).pill}">${escapeHtml(m.partOfSpeech)} ${escapeHtml(m.definition)}</span>`).join('');
+      document.getElementById('sentenceCountText').textContent = `${stats.sentenceCount || 0} 句`;
+      document.getElementById('sentenceFeedback').classList.add('hidden');
+    }
+    async function handleSentenceSubmit(e) {
+      e.preventDefault();
+      const sent = document.getElementById('sentenceInput').value.trim(); if (!sent || !currentSentenceWord) return;
+      const status = document.getElementById('sentenceStatus'); status.classList.remove('hidden');
+      try {
+        const r = await callGeminiJson(`英文老師批改單字「${currentSentenceWord.word}」造句：「${sent}」。回傳 JSON：{"accuracyScore":0到100,"diagnosis":"","improvementTips":"","improvedSentence":"","improvedZh":""}`);
+        recordPracticeToday('sentence');
+        const fb = document.getElementById('sentenceFeedback'); fb.classList.remove('hidden');
+        fb.innerHTML = `<div><strong>正確率：${r.accuracyScore}%</strong>｜${escapeHtml(r.diagnosis)}</div><div class="text-amber-800">${escapeHtml(r.improvementTips)}</div><div class="font-semibold">${escapeHtml(r.improvedSentence)}（${escapeHtml(r.improvedZh)}）</div>`;
+      } catch (err) { showToast(err.message, 'error'); } finally { status.classList.add('hidden'); }
     }
 
     function renderAnalytics() {
       const total = words.length, mastered = words.filter(w => (w.interval || 0) >= 7).length;
       document.getElementById('anMasteryRate').textContent = `${total ? Math.round((mastered / total) * 100) : 0}%`;
-      document.getElementById('anMasterySub').textContent = `${mastered} / ${total} 個單字`;
+      document.getElementById('anMasterySub').textContent = `${mastered} / ${total}`;
       document.getElementById('anQuizRate').textContent = stats.quizTotal ? `${Math.round((stats.quizCorrect / stats.quizTotal) * 100)}%` : '--';
-      document.getElementById('anQuizSub').textContent = stats.quizTotal ? `答對 ${stats.quizCorrect} / ${stats.quizTotal}` : '尚未測驗';
       document.getElementById('anSpellingRate').textContent = stats.spellingTotal ? `${Math.round((stats.spellingCorrect / stats.spellingTotal) * 100)}%` : '--';
-      document.getElementById('anSpellingSub').textContent = stats.spellingTotal ? `答對 ${stats.spellingCorrect} / ${stats.spellingTotal}` : '尚未測驗';
       document.getElementById('anTotalPractices').textContent = stats.totalPractices || 0;
       document.getElementById('anStreakSub').textContent = `連續 ${stats.streak || 0} 天`;
-
       const goal = settings.dailyGoal || 10; document.getElementById('anGoalLabel').textContent = goal;
-      const days = Array.from({ length: 7 }, (_, i) => {
-        const d = new Date(); d.setDate(d.getDate() - (6 - i));
-        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-        return { label: `${d.getMonth() + 1}/${d.getDate()}`, count: stats.dailyHistory[key] || 0 };
-      });
-      const maxVal = Math.max(goal, ...days.map(d => d.count), 1);
-      document.getElementById('anWeeklyChart').innerHTML = days.map(d => {
-        const pct = Math.round((d.count / maxVal) * 100), reached = d.count >= goal;
-        return `<div class="flex-1 flex flex-col items-center justify-end h-full gap-1.5"><span class="text-[11px] font-bold ${reached ? 'text-emerald-600' : 'text-stone-500'}">${d.count}</span><div class="w-full max-w-[38px] bg-stone-100 rounded-t-xl overflow-hidden flex items-end" style="height:78%"><div class="w-full ${reached ? 'bg-emerald-500' : 'bg-indigo-500'}" style="height:${Math.max(d.count > 0 ? 6 : 0, pct)}%"></div></div><span class="text-[11px] text-stone-500">${d.label}</span></div>`;
-      }).join('');
-
-      renderHorizontalBarList('anTwLevelChart', TW_LEVEL_ORDER.map(l => ({ label: l, count: words.filter(w => (w.twLevel || '未分級') === l).length })), total);
-      renderHorizontalBarList('anGeptLevelChart', GEPT_LEVEL_ORDER.map(l => ({ label: l, count: words.filter(w => (w.geptLevel || '未分級') === l).length })), total);
-      const catMap = new Map();
-      words.forEach(w => catMap.set(w.category || '其他', (catMap.get(w.category || '其他') || 0) + 1));
-      const catItems = Array.from(catMap.entries()).map(([label, count]) => ({ label, count })).sort((a, b) => b.count - a.count).slice(0, 8);
-      renderHorizontalBarList('anCategoryChart', catItems, total);
+      const days = Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - (6 - i)); const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; return { label: `${d.getMonth() + 1}/${d.getDate()}`, count: stats.dailyHistory[k] || 0 }; });
+      const max = Math.max(goal, ...days.map(d => d.count), 1);
+      document.getElementById('anWeeklyChart').innerHTML = days.map(d => `<div class="flex-1 flex flex-col items-center justify-end h-full gap-1.5"><span class="text-[11px] font-bold">${d.count}</span><div class="w-full max-w-[38px] bg-stone-100 rounded-t-xl overflow-hidden flex items-end" style="height:78%"><div class="w-full bg-indigo-500" style="height:${Math.round((d.count / max) * 100)}%"></div></div><span class="text-[11px] text-stone-500">${d.label}</span></div>`).join('');
+      const bar = (id, list) => document.getElementById(id).innerHTML = list.map(([l, c]) => `<div class="text-xs flex justify-between"><span>${l}</span><strong>${c}</strong></div>`).join('');
+      bar('anTwLevelChart', TW_LEVEL_ORDER.map(l => [l, words.filter(w => (w.twLevel || '未分級') === l).length]));
+      bar('anGeptLevelChart', GEPT_LEVEL_ORDER.map(l => [l, words.filter(w => (w.geptLevel || '未分級') === l).length]));
     }
   </script>
 </body>
