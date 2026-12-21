@@ -553,6 +553,7 @@
           </label>
         </div>
         <button onclick="openClearConfirm()" class="w-full py-2 rounded-xl text-rose-600 hover:bg-rose-50 text-xs font-medium cursor-pointer">清空目前帳號單字資料</button>
+        <button onclick="openResetAccountModal()" class="w-full py-2 rounded-xl bg-rose-600/10 text-rose-700 dark:text-rose-300 hover:bg-rose-600/20 text-xs font-semibold cursor-pointer"><i class="fa-solid fa-rotate-left mr-1"></i>完整重置目前帳號（含統計、設定與雲端）</button>
       </div>
     </div>
   </div>
@@ -597,6 +598,29 @@
       <div class="flex justify-end gap-2">
         <button onclick="resolveConfirm(false)" class="px-4 py-2 rounded-xl bg-stone-100 dark:bg-slate-800 text-xs font-semibold cursor-pointer">取消</button>
         <button onclick="resolveConfirm(true)" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold cursor-pointer">確定</button>
+      </div>
+    </div>
+  </div>
+  <div id="resetAccountModal" class="hidden fixed inset-0 z-[75] flex items-center justify-center p-4 bg-stone-900/50 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 shadow-xl border border-rose-200 dark:border-rose-900 space-y-4">
+      <div class="flex items-center gap-2 text-rose-600 font-bold text-base">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <span>重置目前帳號</span>
+      </div>
+      <p class="text-sm text-stone-600 dark:text-slate-300 leading-relaxed">
+        這會清除目前帳號（<strong id="resetAccountTargetLabel">本機訪客</strong>）的單字庫、練習統計、熱力圖紀錄、API Key 與偏好設定；若已登入 Google，也會同步覆蓋雲端存檔。
+      </p>
+      <div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-xs text-amber-900 dark:text-amber-200 flex items-center justify-between gap-2">
+        <span>建議先匯出 JSON 備份再重置。</span>
+        <button type="button" onclick="exportData(false)" class="px-2.5 py-1 rounded-lg bg-amber-600 text-white font-semibold cursor-pointer shrink-0">先匯出</button>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold mb-1">請輸入 <span class="font-mono text-rose-600">RESET</span> 確認：</label>
+        <input id="resetConfirmInput" type="text" placeholder="RESET" autocomplete="off" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-slate-700 bg-transparent font-mono text-sm" />
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" onclick="closeResetAccountModal()" class="px-4 py-2 rounded-xl bg-stone-100 dark:bg-slate-800 text-xs font-semibold cursor-pointer">取消</button>
+        <button type="button" onclick="executeAccountReset()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer">確認重置</button>
       </div>
     </div>
   </div>
@@ -810,7 +834,6 @@ let heatmapMonth = nowInit.getMonth(); // 0 代表 1 月、11 代表 12 月;
     }
     function dismissBackupReminder() { settings.backupDismissedAt = Date.now(); persistAll(); }
 
-    // 3. 學習熱力圖
     // 3. 學習熱力圖（月曆式）
     function shiftHeatmapMonth(delta) {
       const d = new Date(heatmapYear, heatmapMonth + delta, 1);
@@ -890,7 +913,7 @@ let heatmapMonth = nowInit.getMonth(); // 0 代表 1 月、11 代表 12 月;
       if (infoEl) {
         infoEl.textContent = `${key}：${count > 0 ? `完成 ${count} 次練習` : '尚無練習紀錄'}`;
       }
-    }function bindEvents() {
+    }    function bindEvents() {
       document.getElementById('darkModeBtn').addEventListener('click', () => { settings.darkMode = !settings.darkMode; applyAppearancePrefs(); persistAll(); });
       document.querySelectorAll('.font-size-btn').forEach(b => b.addEventListener('click', () => { settings.fontSize = b.dataset.font; applyAppearancePrefs(); persistAll(); }));
       document.getElementById('googleAuthBtn').addEventListener('click', () => window.firebaseBridge?.currentUser ? window.firebaseBridge.signOutGoogle() : window.firebaseBridge.signInGoogle());
@@ -1024,7 +1047,95 @@ let heatmapMonth = nowInit.getMonth(); // 0 代表 1 月、11 代表 12 月;
         createdDate: raw.createdDate || getTodayStr(), nextReview: raw.nextReview || Date.now()
       }));
       for (const [day, c] of Object.entries(pendingImportBatch.historyMerge)) stats.dailyHistory[day] = Math.max(stats.dailyHistory[day] || 0, Number(c) || 0);
-      persistAll(); cancelImportPreview(); closeSettingsModal(); showToast(`已合併新增 ${pendingImportBatch ? 0 : '完成'}！`, 'success');
+      persistAll(); cancelImportPreview(); closeSettingsModal(); const addedCount = pendingImportBatch.toAdd.length;
+      showToast(`已合併新增 ${addedCount} 筆！`, 'success');
+    }
+
+    function openResetAccountModal() {
+      const user = window.firebaseBridge?.currentUser;
+      document.getElementById('resetAccountTargetLabel').textContent =
+        user ? (user.email || user.displayName || user.uid) : '本機訪客';
+      document.getElementById('resetConfirmInput').value = '';
+      document.getElementById('resetAccountModal').classList.remove('hidden');
+    }
+
+    function closeResetAccountModal() {
+      document.getElementById('resetAccountModal').classList.add('hidden');
+    }
+
+    async function executeAccountReset() {
+      const input = document.getElementById('resetConfirmInput').value.trim();
+      if (input !== 'RESET') {
+        showToast('請輸入大寫 RESET 才會執行重置', 'warning');
+        return;
+      }
+
+      const uid = currentAccountKey;
+      words = [];
+      expandedWordIds.clear();
+      settings = {
+        apiKey: '',
+        model: 'gemini-2.5-flash-lite',
+        dailyGoal: 10,
+        darkMode: false,
+        fontSize: 'md',
+        accent: 'en-US',
+        rate: 1,
+        autoSpeakFlip: false,
+        backupInterval: 'words_20',
+        lastBackupDate: null,
+        wordsSinceBackup: 0,
+        backupDismissedAt: 0
+      };
+      stats = {
+        streak: 0,
+        lastPracticeDate: null,
+        dailyHistory: {},
+        totalPractices: 0,
+        quizCorrect: 0,
+        quizTotal: 0,
+        spellingCorrect: 0,
+        spellingTotal: 0,
+        sentenceCount: 0
+      };
+
+      quizCorrectCount = 0;
+      quizTotalCount = 0;
+      spellingSessionCorrect = 0;
+      spellingSessionTotal = 0;
+      clozeSessionCorrect = 0;
+      clozeSessionTotal = 0;
+      fcQueue = [];
+      currentFcWord = null;
+      currentQuizWord = null;
+      currentSpellingWord = null;
+      currentClozeItem = null;
+      currentSentenceWord = null;
+
+      localStorage.removeItem(accountStorageKey(uid));
+      saveLocalAccount(uid);
+
+      const user = window.firebaseBridge?.currentUser;
+      if (user && window.firebaseBridge?.enabled) {
+        try {
+          await window.firebaseBridge.saveUserBundle(user.uid, {
+            words,
+            stats,
+            apiKey: settings.apiKey,
+            model: settings.model,
+            dailyGoal: settings.dailyGoal,
+            settings
+          });
+        } catch (err) {
+          showToast(`本機已重置，但雲端同步失敗：${err.message}`, 'warning');
+        }
+      }
+
+      applyAppearancePrefs();
+      updateAllViews();
+      closeResetAccountModal();
+      closeSettingsModal();
+      showToast('帳號已完整重置為初始狀態', 'success');
     }
 
     async function openClearConfirm() {
