@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 
   <script>
     tailwind.config = {
@@ -175,6 +176,9 @@
       </button>
       <button data-tab="analytics" class="tab-btn flex-1 py-2.5 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 text-stone-600 dark:text-slate-300 cursor-pointer">
         <i class="fa-solid fa-chart-simple"></i> 學習分析
+      </button>
+      <button data-tab="leaderboard" class="tab-btn flex-1 py-2.5 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 text-stone-600 dark:text-slate-300 cursor-pointer">
+        <i class="fa-solid fa-trophy text-amber-500"></i> 排行榜
       </button>
     </nav>
 
@@ -431,7 +435,10 @@
           </div>
           <form id="sentenceForm" class="space-y-3">
             <textarea id="sentenceInput" rows="3" placeholder="在這裡輸入你的英文造句..." class="w-full px-4 py-3 rounded-xl border border-stone-300 dark:border-slate-700 bg-stone-50/50 dark:bg-slate-800 text-sm sm:text-base resize-y"></textarea>
-            <div class="flex justify-end">
+            <div class="flex items-center justify-end gap-2 flex-wrap">
+              <button type="button" onclick="openSentenceFallbackModal()" class="px-4 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 hover:bg-amber-100 text-amber-800 dark:text-amber-200 border border-amber-300 dark:border-amber-700 font-semibold text-xs sm:text-sm cursor-pointer">
+                <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>一鍵轉送 Gemini 批改
+              </button>
               <button type="submit" id="sentenceSubmitBtn" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 text-white font-semibold text-sm cursor-pointer">請 AI 批改並教我怎麼改</button>
             </div>
           </form>
@@ -450,12 +457,85 @@
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-stone-200/70 dark:border-slate-800"><div class="text-xs text-stone-500 mb-1">累計練習次數</div><div class="text-2xl font-bold text-amber-600" id="anTotalPractices">0</div><div class="text-[11px] text-stone-400 mt-0.5" id="anStreakSub">連續 0 天</div></div>
       </section>
       <section class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-stone-200/80 dark:border-slate-800">
-        <div class="flex items-center justify-between mb-4"><h2 class="text-sm font-bold">近 7 天每日學習數量</h2><span class="text-xs text-stone-400">目標：<strong id="anGoalLabel" class="text-indigo-600">10</strong> 個</span></div>
-        <div id="anWeeklyChart" class="relative h-48 pt-6 pb-2 flex items-end justify-between gap-2 sm:gap-4 border-b border-stone-200"></div>
+        <div class="flex items-center justify-between mb-4"><h2 class="text-sm font-bold">近 7 天每日學習數量（長條圖）</h2><span class="text-xs text-stone-400">目標：<strong id="anGoalLabel" class="text-indigo-600">10</strong> 個</span></div>
+        <div class="h-56 mb-3"><canvas id="anWeeklyBarCanvas"></canvas></div>
+        <div id="anWeeklyChart" class="hidden"></div>
+      </section>
+      <section class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-stone-200/80 dark:border-slate-800">
+        <div class="flex items-center justify-between mb-4"><h2 class="text-sm font-bold">近 14 天累計熟記／練習進步折線圖</h2><span id="anTrendSummary" class="text-xs text-stone-400"></span></div>
+        <div class="h-56"><canvas id="anProgressLineCanvas"></canvas></div>
       </section>
       <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-stone-200/80 dark:border-slate-800"><h2 class="text-sm font-bold mb-4">台灣學制程度分布</h2><div id="anTwLevelChart" class="space-y-3"></div></div>
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-stone-200/80 dark:border-slate-800"><h2 class="text-sm font-bold mb-4">GEPT 全民英檢對照分布</h2><div id="anGeptLevelChart" class="space-y-3"></div></div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-stone-200/80 dark:border-slate-800">
+          <h2 class="text-sm font-bold mb-3">台灣學制程度分布（圓餅圖）</h2>
+          <div class="h-52 mb-3"><canvas id="anTwPieCanvas"></canvas></div>
+          <div id="anTwLevelChart" class="space-y-2"></div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-stone-200/80 dark:border-slate-800">
+          <h2 class="text-sm font-bold mb-3">GEPT 全民英檢對照分布（圓餅圖）</h2>
+          <div class="h-52 mb-3"><canvas id="anGeptPieCanvas"></canvas></div>
+          <div id="anGeptLevelChart" class="space-y-2"></div>
+        </div>
+    <!-- 線上排行榜 -->
+    <div id="tab-leaderboard" class="hidden space-y-5 animate-fade-in">
+      <section class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-stone-200/80 dark:border-slate-800 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold flex items-center gap-2">
+              <i class="fa-solid fa-trophy text-amber-500"></i>
+              <span>線上學習排行榜</span>
+            </h2>
+            <p class="text-xs text-stone-500 dark:text-slate-400 mt-0.5">
+              自訂暱稱並與其他帳號比拼連續天數與學習分數；刷題答對、配對消消樂與造句批改都能賺分數！
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="syncLeaderboardNow(true)" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer">
+              <i class="fa-solid fa-rotate mr-1"></i>重新整理
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 p-4 rounded-2xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/60">
+          <div class="md:col-span-2">
+            <label class="block text-xs font-bold text-stone-700 dark:text-slate-200 mb-1">我的排行榜暱稱（自訂）</label>
+            <div class="flex gap-2">
+              <input id="leaderboardNicknameInput" type="text" maxlength="20" placeholder="例如：單字小霸王、Amy" class="flex-1 px-3.5 py-2 rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm" />
+              <button type="button" onclick="saveLeaderboardNickname()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold cursor-pointer shrink-0">
+                儲存並上榜
+              </button>
+            </div>
+          </div>
+          <div class="flex flex-col justify-center text-xs space-y-1">
+            <div class="text-stone-500 dark:text-slate-400">目前我的分數 / 連續天數</div>
+            <div class="text-base font-bold text-indigo-600 dark:text-indigo-400">
+              <span id="lbMyScore">0</span> 分 · <span id="lbMyStreak">0</span> 天
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="lbSortScoreBtn" onclick="setLeaderboardSort('score')" class="px-3 py-1.5 rounded-xl bg-stone-800 text-white font-semibold cursor-pointer">依學習分數</button>
+            <button type="button" id="lbSortStreakBtn" onclick="setLeaderboardSort('streak')" class="px-3 py-1.5 rounded-xl bg-stone-100 dark:bg-slate-800 font-semibold cursor-pointer">依連續天數</button>
+          </div>
+          <span id="lbSourceBadge" class="text-stone-400">分數規則：選擇題 +15、聽寫/填空 +20、配對 +10、造句 +25、翻卡 +5</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-stone-200 dark:border-slate-800 text-xs text-stone-500">
+                <th class="py-2.5 px-3 w-16">名次</th>
+                <th class="py-2.5 px-3">暱稱 / 帳號</th>
+                <th class="py-2.5 px-3 text-right">學習分數</th>
+                <th class="py-2.5 px-3 text-right">連續天數</th>
+                <th class="py-2.5 px-3 text-right hidden sm:table-cell">累計練習</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboardTableBody" class="divide-y divide-stone-100 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
       </section>
     </div>
   </main>
@@ -646,6 +726,58 @@
     </div>
   </div>
 
+  <!-- 造句批改備援：一鍵產生 Gemini 指令 & 匯入 -->
+  <div id="sentenceFallbackModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/50 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-stone-200 dark:border-slate-800 max-h-[92vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-stone-100 dark:border-slate-800">
+        <div>
+          <h2 class="text-lg font-bold flex items-center gap-2">
+            <i class="fa-solid fa-pen-nib text-amber-500"></i>
+            <span>造句批改備援：自動產生 Gemini 指令</span>
+          </h2>
+          <p class="text-xs text-stone-500 mt-0.5">複製下方指令貼給 Gemini 生成批改 JSON，再貼回下方顯示批改結果。</p>
+        </div>
+        <button type="button" onclick="closeSentenceFallbackModal()" class="w-8 h-8 rounded-full hover:bg-stone-100 dark:hover:bg-slate-800 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="space-y-2">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <label class="text-xs font-bold">1. 已自動填好單字與造句的批改指令</label>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="copySentencePrompt()" class="px-3 py-1.5 rounded-xl bg-stone-100 dark:bg-slate-800 text-xs font-semibold cursor-pointer">複製指令</button>
+            <button type="button" onclick="openGeminiForSentencePrompt()" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold cursor-pointer">複製並開啟 Gemini</button>
+          </div>
+        </div>
+        <textarea id="sentenceFallbackPromptTextarea" rows="6" readonly class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 text-xs font-mono"></textarea>
+      </div>
+      <div class="space-y-2 pt-2 border-t border-stone-100 dark:border-slate-800">
+        <label class="text-xs font-bold">2. 貼上 Gemini 回傳的批改 JSON</label>
+        <textarea id="sentenceFallbackJsonInput" rows="5" placeholder='{"accuracyScore":85,"diagnosis":"...","improvementTips":"...","improvedSentence":"...","improvedZh":"..."}' class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-mono"></textarea>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeSentenceFallbackModal()" class="px-4 py-2 rounded-xl bg-stone-100 dark:bg-slate-800 text-xs font-semibold cursor-pointer">關閉</button>
+          <button type="button" onclick="applySentenceFallbackJson()" class="px-5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold cursor-pointer">套用批改結果</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 當日目標達成：煙火恭喜畫面 -->
+  <div id="goalCelebrationOverlay" class="hidden fixed inset-0 z-[80] flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+    <canvas id="fireworksCanvas" class="fixed inset-0 w-full h-full pointer-events-none"></canvas>
+    <div class="relative z-10 bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-7 text-center shadow-2xl border-2 border-amber-300 dark:border-amber-500/60 space-y-4 animate-fade-in">
+      <div id="goalRewardIcon" class="text-6xl leading-none select-none">⭐</div>
+      <div class="space-y-1">
+        <p class="text-xs font-bold tracking-widest uppercase text-amber-600 dark:text-amber-400">DAILY GOAL ACHIEVED</p>
+        <h2 class="text-2xl font-display font-bold text-stone-800 dark:text-slate-100">恭喜完成今日單字目標！</h2>
+        <p id="goalCelebrationDetail" class="text-sm text-stone-600 dark:text-slate-300"></p>
+      </div>
+      <div class="pt-2 flex justify-center gap-2">
+        <button type="button" onclick="closeGoalCelebration()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-rose-500 text-white font-semibold text-sm shadow cursor-pointer">
+          太棒了，繼續加油！
+        </button>
+      </div>
+    </div>
+  </div>
+
   <div id="toastContainer" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 pointer-events-none"></div>
   <div id="confirmModal" class="hidden fixed inset-0 z-[70] flex items-center justify-center p-4 bg-stone-900/50 backdrop-blur-sm">
     <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-5 shadow-xl border border-stone-200 dark:border-slate-800">
@@ -722,6 +854,18 @@
         } else {
           await setDoc(ref, payload, { merge: true });
         }
+      },
+      async upsertLeaderboardEntry(entry) {
+        if (!isFirebaseConfigured || !db || !entry?.id) return;
+        const ref = doc(db, 'leaderboard', entry.id);
+        await setDoc(ref, { ...entry, updatedAt: Date.now() }, { merge: true });
+      },
+      async fetchLeaderboardEntries() {
+        if (!isFirebaseConfigured || !db) return [];
+        const { collection, getDocs, query, orderBy, limit } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');
+        const q = query(collection(db, 'leaderboard'), orderBy('score', 'desc'), limit(50));
+        const snap = await getDocs(q);
+        return snap.docs.map(d => ({ id: d.id, ...d.data() }));
       }
     };
 
@@ -753,7 +897,7 @@
 
     let currentAccountKey = 'guest', words = [];
     let settings = { apiKey: '', model: 'gemini-3.5-flash-lite', dailyGoal: 10, darkMode: false, fontSize: 'md', accent: 'en-US', rate: 1, autoSpeakFlip: false, backupInterval: 'words_20', lastBackupDate: null, wordsSinceBackup: 0, backupDismissedAt: 0 };
-    let stats = { streak: 0, lastPracticeDate: null, dailyHistory: {}, totalPractices: 0, quizCorrect: 0, quizTotal: 0, spellingCorrect: 0, spellingTotal: 0, sentenceCount: 0 };
+    let stats = { score: 0, nickname: '', streak: 0, lastPracticeDate: null, dailyHistory: {}, goalBadges: {}, totalPractices: 0, quizCorrect: 0, quizTotal: 0, spellingCorrect: 0, spellingTotal: 0, sentenceCount: 0 };
 
     let currentTab = 'bank', currentGroupMode = 'date', bankFilter = 'all', expandedWordIds = new Set();
     let practiceMode = 'flashcard', dictationMode = 'audio_only', cachedVoices = [];
@@ -800,7 +944,7 @@ let heatmapMonth = nowInit.getMonth(); // 0 代表 1 月、11 代表 12 月;
           const cloud = await window.firebaseBridge.loadUserBundle(user.uid);
           if (cloud) {
             words = Array.isArray(cloud.words) ? cloud.words : words;
-            stats = { ...stats, ...(cloud.stats || {}), dailyHistory: (cloud.stats && cloud.stats.dailyHistory) || {} };
+            stats = { ...stats, ...(cloud.stats || {}), score: Number(cloud.stats?.score || 0), nickname: cloud.stats?.nickname || '', dailyHistory: (cloud.stats && cloud.stats.dailyHistory) || {}, goalBadges: (cloud.stats && cloud.stats.goalBadges) || {} };
             settings = { ...settings, ...(cloud.settings || {}), apiKey: cloud.apiKey || settings.apiKey || '', model: ALLOWED_MODELS.includes(cloud.model) ? cloud.model : settings.model, dailyGoal: clampGoal(cloud.dailyGoal ?? settings.dailyGoal) };
             saveLocalAccount(currentAccountKey);
           } else { await syncToCloud(); }
@@ -848,13 +992,13 @@ let heatmapMonth = nowInit.getMonth(); // 0 代表 1 月、11 代表 12 月;
     function loadLocalAccount(uid) {
       words = [];
       settings = { apiKey: '', model: 'gemini-3.5-flash-lite', dailyGoal: 10, darkMode: false, fontSize: 'md', accent: 'en-US', rate: 1, autoSpeakFlip: false, backupInterval: 'words_20', lastBackupDate: null, wordsSinceBackup: 0, backupDismissedAt: 0 };
-      stats = { streak: 0, lastPracticeDate: null, dailyHistory: {}, totalPractices: 0, quizCorrect: 0, quizTotal: 0, spellingCorrect: 0, spellingTotal: 0, sentenceCount: 0 };
+      stats = { score: 0, nickname: '', streak: 0, lastPracticeDate: null, dailyHistory: {}, goalBadges: {}, totalPractices: 0, quizCorrect: 0, quizTotal: 0, spellingCorrect: 0, spellingTotal: 0, sentenceCount: 0 };
       try {
         const d = JSON.parse(localStorage.getItem(accountStorageKey(uid)) || 'null');
         if (!d) return;
         words = Array.isArray(d.words) ? d.words : [];
         settings = { ...settings, ...(d.settings || {}), apiKey: d.apiKey || '', model: ALLOWED_MODELS.includes(d.model) ? d.model : 'gemini-3.5-flash-lite', dailyGoal: clampGoal(d.dailyGoal) };
-        stats = { ...stats, ...(d.stats || {}), dailyHistory: (d.stats && d.stats.dailyHistory) || {} };
+        stats = { ...stats, ...(d.stats || {}), score: Number(d.stats?.score || 0), nickname: d.stats?.nickname || '', dailyHistory: (d.stats && d.stats.dailyHistory) || {}, goalBadges: (d.stats && d.stats.goalBadges) || {} };
       } catch {}
     }
 
@@ -866,7 +1010,7 @@ let heatmapMonth = nowInit.getMonth(); // 0 代表 1 月、11 代表 12 月;
       if (!user || !window.firebaseBridge?.enabled) return;
       try { await window.firebaseBridge.saveUserBundle(user.uid, { words, stats, apiKey: settings.apiKey, model: settings.model, dailyGoal: settings.dailyGoal, settings }); } catch {}
     }
-    function persistAll() { saveLocalAccount(); syncToCloud(); updateAllViews(); }
+    function persistAll() { saveLocalAccount(); syncToCloud(); syncLeaderboardEntry(); updateAllViews(); }
 
     function updateAllViews() {
       document.getElementById('apiKeyDot').className = settings.apiKey ? 'w-2 h-2 rounded-full bg-emerald-500' : 'w-2 h-2 rounded-full bg-rose-500';
@@ -954,14 +1098,25 @@ let heatmapMonth = nowInit.getMonth(); // 0 代表 1 月、11 代表 12 月;
 
         const todayRing = key === todayKey ? 'ring-2 ring-indigo-500 font-bold' : 'font-medium';
 
+        const goal = settings.dailyGoal || 10;
+        const reachedGoal = count >= goal && goal > 0;
+        let badgeSymbol = '';
+        if (reachedGoal) {
+          if (!stats.goalBadges) stats.goalBadges = {};
+          if (!stats.goalBadges[key]) {
+            stats.goalBadges[key] = Math.random() < 0.5 ? 'star' : 'heart';
+          }
+          badgeSymbol = stats.goalBadges[key] === 'heart' ? '❤️' : '⭐';
+        }
         cells.push(`
           <button
             type="button"
-            title="${key}：${count} 次練習"
-            onclick="selectHeatmapDate('${key}', ${count})"
-            class="h-9 sm:h-10 rounded-lg text-xs flex flex-col items-center justify-center transition cursor-pointer ${colorClass} ${todayRing}"
+            title="${key}：${count} 次練習${reachedGoal ? '（已達標 ' + badgeSymbol + '）' : ''}"
+            onclick="selectHeatmapDate('${key}', ${count}, '${badgeSymbol}')"
+            class="relative h-10 sm:h-11 rounded-lg text-xs flex flex-col items-center justify-center transition cursor-pointer ${colorClass} ${todayRing}"
           >
-            <span>${day}</span>
+            <span class="${reachedGoal ? 'text-[10px] opacity-80 leading-none' : ''}">${day}</span>
+            ${badgeSymbol ? `<span class="text-lg sm:text-xl leading-none drop-shadow-sm select-none" aria-label="達標徽章">${badgeSymbol}</span>` : ''}
           </button>
         `);
       }
@@ -970,10 +1125,11 @@ let heatmapMonth = nowInit.getMonth(); // 0 代表 1 月、11 代表 12 月;
       summaryEl.textContent = `本月 ${activeDays} 天有練習（共 ${monthTotal} 次）`;
     }
 
-    function selectHeatmapDate(key, count) {
+    function selectHeatmapDate(key, count, badgeSymbol = '') {
       const infoEl = document.getElementById('heatmapSelectedInfo');
       if (infoEl) {
-        infoEl.textContent = `${key}：${count > 0 ? `完成 ${count} 次練習` : '尚無練習紀錄'}`;
+        const badgeText = badgeSymbol ? ` ${badgeSymbol}（已達成當日目標！）` : '';
+        infoEl.textContent = `${key}：${count > 0 ? `完成 ${count} 次練習` : '尚無練習紀錄'}${badgeText}`;
       }
     }    function bindEvents() {
       document.getElementById('darkModeBtn').addEventListener('click', () => { settings.darkMode = !settings.darkMode; applyAppearancePrefs(); persistAll(); });
@@ -1015,8 +1171,10 @@ let heatmapMonth = nowInit.getMonth(); // 0 代表 1 月、11 代表 12 月;
       document.getElementById('tab-bank').classList.toggle('hidden', tab !== 'bank');
       document.getElementById('tab-practice').classList.toggle('hidden', tab !== 'practice');
       document.getElementById('tab-analytics').classList.toggle('hidden', tab !== 'analytics');
+      document.getElementById('tab-leaderboard').classList.toggle('hidden', tab !== 'leaderboard');
       if (tab === 'practice') initPracticeView();
       if (tab === 'analytics') renderAnalytics();
+      if (tab === 'leaderboard') syncLeaderboardNow(false);
     }
 
     function setBankFilter(f) { bankFilter = f; renderWordList(); }
@@ -1158,6 +1316,7 @@ let heatmapMonth = nowInit.getMonth(); // 0 代表 1 月、11 代表 12 月;
         streak: 0,
         lastPracticeDate: null,
         dailyHistory: {},
+        goalBadges: {},
         totalPractices: 0,
         quizCorrect: 0,
         quizTotal: 0,
@@ -1375,6 +1534,71 @@ let heatmapMonth = nowInit.getMonth(); // 0 代表 1 月、11 代表 12 月;
       }
     }
 
+
+    function buildSentenceCorrectionPrompt(word, sentence) {
+      return [
+        '你是台灣英文老師。請批改以下造句：',
+        `目標單字：${word}`,
+        `學生造句：${sentence}`,
+        '請嚴格只回傳合法 JSON（不要多餘文字），格式如下：',
+        '{"accuracyScore":0到100的整數,"diagnosis":"文法與語意診斷","improvementTips":"具體修改建議","improvedSentence":"更道地的英文例句","improvedZh":"例句繁體中文翻譯"}'
+      ].join('\n');
+    }
+
+    function openSentenceFallbackModal() {
+      const sent = (document.getElementById('sentenceInput')?.value || '').trim();
+      if (!currentSentenceWord) {
+        showToast('目前沒有造句目標單字', 'warning');
+        return;
+      }
+      if (!sent) {
+        showToast('請先輸入你的英文造句', 'warning');
+        document.getElementById('sentenceInput')?.focus();
+        return;
+      }
+      document.getElementById('sentenceFallbackPromptTextarea').value = buildSentenceCorrectionPrompt(currentSentenceWord.word, sent);
+      document.getElementById('sentenceFallbackJsonInput').value = '';
+      document.getElementById('sentenceFallbackModal').classList.remove('hidden');
+    }
+
+    function closeSentenceFallbackModal() {
+      document.getElementById('sentenceFallbackModal').classList.add('hidden');
+    }
+
+    async function copySentencePrompt() {
+      const text = document.getElementById('sentenceFallbackPromptTextarea')?.value || '';
+      if (!text) return false;
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('已複製造句批改指令！', 'success');
+        return true;
+      } catch {
+        const ta = document.getElementById('sentenceFallbackPromptTextarea');
+        ta.focus(); ta.select(); document.execCommand('copy');
+        showToast('已複製造句批改指令！', 'success');
+        return true;
+      }
+    }
+
+    async function openGeminiForSentencePrompt() {
+      await copySentencePrompt();
+      window.open('https://gemini.google.com/app', '_blank', 'noopener,noreferrer');
+    }
+
+    function applySentenceFallbackJson() {
+      const raw = (document.getElementById('sentenceFallbackJsonInput')?.value || '').trim();
+      if (!raw) { showToast('請先貼上 Gemini 回傳的 JSON', 'warning'); return; }
+      let r;
+      try { r = extractJson(raw); } catch (err) { showToast(`JSON 解析失敗：${err.message}`, 'error'); return; }
+      recordPracticeToday('sentence');
+      document.getElementById('sentenceCountText').textContent = `${stats.sentenceCount || 0} 句`;
+      const fb = document.getElementById('sentenceFeedback');
+      fb.classList.remove('hidden');
+      fb.innerHTML = `<div><strong>正確率：${escapeHtml(r.accuracyScore ?? '--')}%</strong>｜${escapeHtml(r.diagnosis || '')}</div><div class="text-amber-800">${escapeHtml(r.improvementTips || '')}</div><div class="font-semibold">${escapeHtml(r.improvedSentence || '')}（${escapeHtml(r.improvedZh || '')}）</div>`;
+      closeSentenceFallbackModal();
+      showToast('已套用造句批改結果！', 'success');
+    }
+
     function extractJson(raw) {
       const c = raw.replace(/```json\s*/gi, '').replace(/```/g, '').trim();
       try { return JSON.parse(c); } catch {
@@ -1561,6 +1785,8 @@ meanings:[{partOfSpeech,definition,usage,exampleEn,exampleZh}]`;
               <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
                 <h4 class="text-lg font-bold">${escapeHtml(w.word)}</h4>
                 ${w.phonetic ? `<span class="text-xs text-stone-400 font-mono">${escapeHtml(w.phonetic)}</span>` : ''}
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">${escapeHtml(w.twLevel || '未分級')}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-50 text-sky-700 border border-sky-200">${escapeHtml(w.geptLevel || '未分級')}</span>
                 ${w.wrongCount > 0 ? `<span class="px-2 py-0.5 rounded-full text-[10px] bg-rose-100 text-rose-700 font-semibold">錯 ${w.wrongCount} 次</span>` : ''}
                 ${tagsHtml}
               </div>
@@ -1624,11 +1850,35 @@ meanings:[{partOfSpeech,definition,usage,exampleEn,exampleZh}]`;
     function recordPracticeToday(type, isCorrect = null) {
       const today = getTodayStr();
       if (stats.lastPracticeDate !== today) { stats.streak = (stats.lastPracticeDate && Math.round((new Date(today) - new Date(stats.lastPracticeDate)) / 86400000) === 1) ? stats.streak + 1 : 1; stats.lastPracticeDate = today; }
-      stats.dailyHistory[today] = (stats.dailyHistory[today] || 0) + 1;
+      const prevCount = Number(stats.dailyHistory[today] || 0);
+      const nextCount = prevCount + 1;
+      stats.dailyHistory[today] = nextCount;
       stats.totalPractices = (stats.totalPractices || 0) + 1;
-      if (type === 'quiz' && isCorrect !== null) { stats.quizTotal++; if (isCorrect) stats.quizCorrect++; }
-      if ((type === 'spelling' || type === 'cloze') && isCorrect !== null) { stats.spellingTotal++; if (isCorrect) stats.spellingCorrect++; }
-      if (type === 'sentence') stats.sentenceCount++;
+      const goal = settings.dailyGoal || 10;
+      const justReachedGoal = prevCount < goal && nextCount >= goal;
+      let earned = 5;
+      if (type === 'quiz' && isCorrect !== null) {
+        stats.quizTotal++;
+        if (isCorrect) { stats.quizCorrect++; earned = 15; } else { earned = 3; }
+      } else if ((type === 'spelling' || type === 'cloze') && isCorrect !== null) {
+        stats.spellingTotal++;
+        if (isCorrect) { stats.spellingCorrect++; earned = 20; } else { earned = 4; }
+      } else if (type === 'matching') {
+        earned = 10;
+      } else if (type === 'sentence') {
+        stats.sentenceCount++;
+        earned = 25;
+      }
+      stats.score = (Number(stats.score) || 0) + earned;
+      if (justReachedGoal) {
+        if (!stats.goalBadges) stats.goalBadges = {};
+        if (!stats.goalBadges[today]) {
+          stats.goalBadges[today] = Math.random() < 0.5 ? 'star' : 'heart';
+        }
+        persistAll();
+        triggerGoalCelebration(today, nextCount, goal, stats.goalBadges[today]);
+        return;
+      }
       persistAll();
     }
 
@@ -1813,6 +2063,254 @@ meanings:[{partOfSpeech,definition,usage,exampleEn,exampleZh}]`;
       } catch (err) { showToast(err.message, 'error'); } finally { status.classList.add('hidden'); }
     }
 
+
+    let fireworksRafId = null;
+    let fireworksStopTimer = null;
+
+    function triggerGoalCelebration(dateKey, count, goal, badgeType) {
+      const overlay = document.getElementById('goalCelebrationOverlay');
+      const iconEl = document.getElementById('goalRewardIcon');
+      const detailEl = document.getElementById('goalCelebrationDetail');
+      if (!overlay) return;
+      const isHeart = badgeType === 'heart';
+      if (iconEl) iconEl.textContent = isHeart ? '❤️' : '⭐';
+      if (detailEl) {
+        detailEl.textContent = `${dateKey} 已完成 ${count} / ${goal} 次練習，月曆上為你標記了一顆大大的${isHeart ? '愛心' : '星星'}！`;
+      }
+      overlay.classList.remove('hidden');
+      startFireworksCanvas();
+    }
+
+    function closeGoalCelebration() {
+      const overlay = document.getElementById('goalCelebrationOverlay');
+      if (overlay) overlay.classList.add('hidden');
+      stopFireworksCanvas();
+    }
+
+    function startFireworksCanvas() {
+      stopFireworksCanvas();
+      const canvas = document.getElementById('fireworksCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const resize = () => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      };
+      resize();
+      window.addEventListener('resize', resize);
+      canvas._resizeHandler = resize;
+
+      const palette = ['#f59e0b', '#ef4444', '#ec4899', '#6366f1', '#10b981', '#38bdf8', '#fde047'];
+      const particles = [];
+
+      const spawnBurst = (x, y) => {
+        const count = 42;
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
+          const speed = 2 + Math.random() * 5.5;
+          particles.push({
+            x, y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            alpha: 1,
+            decay: 0.014 + Math.random() * 0.015,
+            size: 2.5 + Math.random() * 2.5,
+            color: palette[Math.floor(Math.random() * palette.length)]
+          });
+        }
+      };
+
+      spawnBurst(canvas.width * 0.5, canvas.height * 0.35);
+      const burstInterval = setInterval(() => {
+        spawnBurst(
+          canvas.width * (0.18 + Math.random() * 0.64),
+          canvas.height * (0.16 + Math.random() * 0.42)
+        );
+      }, 650);
+      canvas._burstInterval = burstInterval;
+
+      const tick = () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.07;
+          p.alpha -= p.decay;
+          if (p.alpha <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        fireworksRafId = requestAnimationFrame(tick);
+      };
+      tick();
+
+      fireworksStopTimer = setTimeout(() => {
+        clearInterval(burstInterval);
+      }, 5200);
+    }
+
+    function stopFireworksCanvas() {
+      if (fireworksRafId) { cancelAnimationFrame(fireworksRafId); fireworksRafId = null; }
+      if (fireworksStopTimer) { clearTimeout(fireworksStopTimer); fireworksStopTimer = null; }
+      const canvas = document.getElementById('fireworksCanvas');
+      if (canvas) {
+        if (canvas._burstInterval) clearInterval(canvas._burstInterval);
+        if (canvas._resizeHandler) window.removeEventListener('resize', canvas._resizeHandler);
+        const ctx = canvas.getContext('2d');
+        if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+
+    let leaderboardSortBy = 'score';
+    let cachedRemoteLeaderboard = [];
+
+    function getDefaultNickname() {
+      if (stats.nickname && stats.nickname.trim()) return stats.nickname.trim();
+      const user = window.firebaseBridge?.currentUser;
+      if (user?.displayName) return user.displayName.trim();
+      if (user?.email) return user.email.split('@')[0];
+      return '本機學員';
+    }
+
+    function saveLeaderboardNickname() {
+      const input = document.getElementById('leaderboardNicknameInput');
+      const nick = (input?.value || '').trim();
+      if (!nick) {
+        showToast('請輸入想顯示的暱稱', 'warning');
+        return;
+      }
+      stats.nickname = nick.slice(0, 20);
+      persistAll();
+      renderLeaderboard();
+      showToast(`已更新排行榜暱稱為「${stats.nickname}」！`, 'success');
+    }
+
+    function setLeaderboardSort(mode) {
+      leaderboardSortBy = mode;
+      document.getElementById('lbSortScoreBtn').className = mode === 'score'
+        ? 'px-3 py-1.5 rounded-xl bg-stone-800 text-white font-semibold cursor-pointer'
+        : 'px-3 py-1.5 rounded-xl bg-stone-100 dark:bg-slate-800 font-semibold cursor-pointer';
+      document.getElementById('lbSortStreakBtn').className = mode === 'streak'
+        ? 'px-3 py-1.5 rounded-xl bg-stone-800 text-white font-semibold cursor-pointer'
+        : 'px-3 py-1.5 rounded-xl bg-stone-100 dark:bg-slate-800 font-semibold cursor-pointer';
+      renderLeaderboard();
+    }
+
+    async function syncLeaderboardEntry() {
+      const user = window.firebaseBridge?.currentUser;
+      const entryId = user ? user.uid : 'guest_local';
+      const entry = {
+        id: entryId,
+        nickname: getDefaultNickname(),
+        score: Number(stats.score || 0),
+        streak: Number(stats.streak || 0),
+        totalPractices: Number(stats.totalPractices || 0),
+        isGuest: !user
+      };
+      try {
+        localStorage.setItem('alibuda_lb_local_entry', JSON.stringify(entry));
+      } catch {}
+      if (user && window.firebaseBridge?.enabled && window.firebaseBridge?.upsertLeaderboardEntry) {
+        try {
+          await window.firebaseBridge.upsertLeaderboardEntry(entry);
+        } catch {}
+      }
+    }
+
+    async function syncLeaderboardNow(showMsg = false) {
+      const nickInput = document.getElementById('leaderboardNicknameInput');
+      if (nickInput && document.activeElement !== nickInput) {
+        nickInput.value = getDefaultNickname();
+      }
+      await syncLeaderboardEntry();
+      if (window.firebaseBridge?.enabled && window.firebaseBridge?.fetchLeaderboardEntries) {
+        try {
+          cachedRemoteLeaderboard = await window.firebaseBridge.fetchLeaderboardEntries();
+        } catch {
+          cachedRemoteLeaderboard = [];
+        }
+      }
+      renderLeaderboard();
+      if (showMsg) showToast('排行榜已更新', 'info');
+    }
+
+    function renderLeaderboard() {
+      const myScore = Number(stats.score || 0);
+      const myStreak = Number(stats.streak || 0);
+      const myNick = getDefaultNickname();
+      const user = window.firebaseBridge?.currentUser;
+      const myId = user ? user.uid : 'guest_local';
+
+      const myEntry = {
+        id: myId,
+        nickname: myNick,
+        score: myScore,
+        streak: myStreak,
+        totalPractices: Number(stats.totalPractices || 0),
+        isMe: true
+      };
+
+      const map = new Map();
+      cachedRemoteLeaderboard.forEach(item => {
+        if (item?.id) map.set(item.id, { ...item, isMe: item.id === myId });
+      });
+      map.set(myId, myEntry);
+
+      const rows = Array.from(map.values()).sort((a, b) => {
+        if (leaderboardSortBy === 'streak') {
+          return (Number(b.streak || 0) - Number(a.streak || 0)) || (Number(b.score || 0) - Number(a.score || 0));
+        }
+        return (Number(b.score || 0) - Number(a.score || 0)) || (Number(b.streak || 0) - Number(a.streak || 0));
+      });
+
+      const myScoreEl = document.getElementById('lbMyScore');
+      const myStreakEl = document.getElementById('lbMyStreak');
+      if (myScoreEl) myScoreEl.textContent = myScore;
+      if (myStreakEl) myStreakEl.textContent = myStreak;
+
+      const badgeEl = document.getElementById('lbSourceBadge');
+      if (badgeEl) {
+        badgeEl.textContent = user
+          ? '已連線雲端排行榜（選擇題 +15、聽寫/填空 +20、配對 +10、造句 +25）'
+          : '本機預覽模式（登入 Google 可與其他帳號同步雲端排行榜）';
+      }
+
+      const tbody = document.getElementById('leaderboardTableBody');
+      if (!tbody) return;
+      tbody.innerHTML = rows.map((r, idx) => {
+        const rank = idx + 1;
+        const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
+        const meTag = r.isMe ? ' <span class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] bg-indigo-100 text-indigo-700 font-semibold">我</span>' : '';
+        return `
+          <tr class="${r.isMe ? 'bg-indigo-50/60 dark:bg-indigo-950/30 font-semibold' : ''}">
+            <td class="py-3 px-3 text-base">${medal}</td>
+            <td class="py-3 px-3">${escapeHtml(r.nickname || '學員')}${meTag}</td>
+            <td class="py-3 px-3 text-right text-indigo-600 dark:text-indigo-400 font-bold">${Number(r.score || 0)} 分</td>
+            <td class="py-3 px-3 text-right text-amber-600 dark:text-amber-400 font-semibold">${Number(r.streak || 0)} 天</td>
+            <td class="py-3 px-3 text-right text-stone-500 hidden sm:table-cell">${Number(r.totalPractices || 0)} 次</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    let analyticsCharts = {};
+    function renderChartInstance(key, canvasId, config) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas || typeof Chart === 'undefined') return;
+      if (analyticsCharts[key]) { analyticsCharts[key].destroy(); }
+      analyticsCharts[key] = new Chart(canvas.getContext('2d'), config);
+    }
+
     function renderAnalytics() {
       const total = words.length, mastered = words.filter(w => (w.interval || 0) >= 7).length;
       document.getElementById('anMasteryRate').textContent = `${total ? Math.round((mastered / total) * 100) : 0}%`;
@@ -1822,12 +2320,64 @@ meanings:[{partOfSpeech,definition,usage,exampleEn,exampleZh}]`;
       document.getElementById('anTotalPractices').textContent = stats.totalPractices || 0;
       document.getElementById('anStreakSub').textContent = `連續 ${stats.streak || 0} 天`;
       const goal = settings.dailyGoal || 10; document.getElementById('anGoalLabel').textContent = goal;
-      const days = Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - (6 - i)); const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; return { label: `${d.getMonth() + 1}/${d.getDate()}`, count: stats.dailyHistory[k] || 0 }; });
-      const max = Math.max(goal, ...days.map(d => d.count), 1);
-      document.getElementById('anWeeklyChart').innerHTML = days.map(d => `<div class="flex-1 flex flex-col items-center justify-end h-full gap-1.5"><span class="text-[11px] font-bold">${d.count}</span><div class="w-full max-w-[38px] bg-stone-100 rounded-t-xl overflow-hidden flex items-end" style="height:78%"><div class="w-full bg-indigo-500" style="height:${Math.round((d.count / max) * 100)}%"></div></div><span class="text-[11px] text-stone-500">${d.label}</span></div>`).join('');
+
+      const days7 = Array.from({ length: 7 }, (_, i) => {
+        const d = new Date(); d.setDate(d.getDate() - (6 - i));
+        const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        return { label: `${d.getMonth() + 1}/${d.getDate()}`, count: stats.dailyHistory[k] || 0 };
+      });
+      renderChartInstance('weeklyBar', 'anWeeklyBarCanvas', {
+        type: 'bar',
+        data: {
+          labels: days7.map(d => d.label),
+          datasets: [{
+            label: '每日練習數',
+            data: days7.map(d => d.count),
+            backgroundColor: '#6366f1',
+            borderRadius: 8
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+      });
+
+      const days14 = Array.from({ length: 14 }, (_, i) => {
+        const d = new Date(); d.setDate(d.getDate() - (13 - i));
+        const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        return { label: `${d.getMonth() + 1}/${d.getDate()}`, count: Number(stats.dailyHistory[k] || 0) };
+      });
+      let running = 0;
+      const cumulative14 = days14.map(d => (running += d.count));
+      document.getElementById('anTrendSummary').textContent = `近 14 天累計 ${running} 次`;
+      renderChartInstance('progressLine', 'anProgressLineCanvas', {
+        type: 'line',
+        data: {
+          labels: days14.map(d => d.label),
+          datasets: [
+            { label: '累計練習次數', data: cumulative14, borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.15)', fill: true, tension: 0.35 },
+            { label: '當日練習數', data: days14.map(d => d.count), borderColor: '#3b82f6', backgroundColor: '#3b82f6', tension: 0.25 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+      });
+
+      const twCounts = TW_LEVEL_ORDER.map(l => words.filter(w => (w.twLevel || '未分級') === l).length);
+      const geptCounts = GEPT_LEVEL_ORDER.map(l => words.filter(w => (w.geptLevel || '未分級') === l).length);
+      const pieColors = ['#6366f1', '#10b981', '#f59e0b', '#0ea5e9', '#94a3b8'];
+
+      renderChartInstance('twPie', 'anTwPieCanvas', {
+        type: 'pie',
+        data: { labels: TW_LEVEL_ORDER, datasets: [{ data: twCounts, backgroundColor: pieColors }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+      });
+      renderChartInstance('geptPie', 'anGeptPieCanvas', {
+        type: 'pie',
+        data: { labels: GEPT_LEVEL_ORDER, datasets: [{ data: geptCounts, backgroundColor: pieColors }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+      });
+
       const bar = (id, list) => document.getElementById(id).innerHTML = list.map(([l, c]) => `<div class="text-xs flex justify-between"><span>${l}</span><strong>${c}</strong></div>`).join('');
-      bar('anTwLevelChart', TW_LEVEL_ORDER.map(l => [l, words.filter(w => (w.twLevel || '未分級') === l).length]));
-      bar('anGeptLevelChart', GEPT_LEVEL_ORDER.map(l => [l, words.filter(w => (w.geptLevel || '未分級') === l).length]));
+      bar('anTwLevelChart', TW_LEVEL_ORDER.map((l, i) => [l, twCounts[i]]));
+      bar('anGeptLevelChart', GEPT_LEVEL_ORDER.map((l, i) => [l, geptCounts[i]]));
     }
   </script>
 </body>
