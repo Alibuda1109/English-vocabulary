@@ -197,9 +197,14 @@
               <span id="batchCountHint" class="text-xs text-stone-400">已偵測：0 個單字</span>
               <input id="batchTagInput" type="text" placeholder="批次附加標籤（選填，如：段考範圍）" class="px-2.5 py-1.5 rounded-lg border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs" />
             </div>
-            <button type="submit" id="analyzeBtn" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 text-white font-semibold text-sm shadow-sm transition flex items-center gap-2 cursor-pointer disabled:opacity-60">
-              <i class="fa-solid fa-sparkles"></i><span>AI 批次分析並新增</span>
-            </button>
+            <div class="flex items-center gap-2 flex-wrap">
+              <button type="button" id="fallbackPromptBtn" onclick="openFallbackPromptModal()" class="px-3.5 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 hover:bg-amber-100 dark:hover:bg-amber-900/60 text-amber-800 dark:text-amber-200 border border-amber-300 dark:border-amber-700 font-semibold text-xs sm:text-sm transition flex items-center gap-1.5 cursor-pointer" title="API Key 失效或無法連線時，一鍵產生 Gemini 指令與複製">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i><span>一鍵轉送 Gemini 產 JSON</span>
+              </button>
+              <button type="submit" id="analyzeBtn" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 text-white font-semibold text-sm shadow-sm transition flex items-center gap-2 cursor-pointer disabled:opacity-60">
+                <i class="fa-solid fa-sparkles"></i><span>AI 批次分析並新增</span>
+              </button>
+            </div>
           </div>
         </form>
         <div id="analyzeStatus" class="hidden mt-3 text-xs flex items-center gap-2 text-indigo-600 font-medium">
@@ -210,7 +215,10 @@
             <i class="fa-solid fa-triangle-exclamation text-amber-500"></i>
             <span>尚未設定 Gemini API Key，請先到 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="underline font-bold text-indigo-700">Google AI Studio 取得</a>，再點擊「設定」填入。</span>
           </div>
-          <button type="button" onclick="openSettingsModal()" class="text-amber-700 underline font-semibold cursor-pointer shrink-0">前往設定 →</button>
+          <div class="flex items-center gap-3 shrink-0">
+            <button type="button" onclick="openFallbackPromptModal()" class="text-indigo-700 underline font-semibold cursor-pointer">一鍵轉送 Gemini 產 JSON</button>
+            <button type="button" onclick="openSettingsModal()" class="text-amber-700 underline font-semibold cursor-pointer">前往設定 →</button>
+          </div>
         </div>
       </section>
 
@@ -515,9 +523,10 @@
           <div>
             <label class="block text-xs font-bold mb-1.5">Gemini 模型</label>
             <select id="modelSelect" class="w-full px-3 py-2.5 rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm">
-              <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite（推薦）</option>
               <option value="gemini-2.5-flash">gemini-2.5-flash</option>
               <option value="gemini-3.8-flash">gemini-3.8-flash</option>
+              <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
             </select>
           </div>
           <div>
@@ -586,6 +595,53 @@
       <div class="flex justify-end gap-2 mt-5 pt-4 border-t border-stone-100 dark:border-slate-800">
         <button onclick="closeEditModal()" class="px-4 py-2 rounded-xl bg-stone-100 dark:bg-slate-800 text-xs font-semibold cursor-pointer">取消</button>
         <button onclick="saveEditedWord()" class="px-5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold cursor-pointer">儲存變更</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- API 失效備援：一鍵產生 Gemini JSON 指令 & 匯入 -->
+  <div id="fallbackPromptModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/50 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-stone-200 dark:border-slate-800 max-h-[92vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-stone-100 dark:border-slate-800">
+        <div>
+          <h2 class="text-lg font-bold flex items-center gap-2">
+            <i class="fa-solid fa-wand-magic-sparkles text-amber-500"></i>
+            <span>API 備援：自動產生 Gemini JSON 指令</span>
+          </h2>
+          <p class="text-xs text-stone-500 mt-0.5">當 API Key 失效或額度用完時，複製下方指令貼給 Gemini 網頁版生成 JSON，再貼回下方匯入。</p>
+        </div>
+        <button type="button" onclick="closeFallbackPromptModal()" class="w-8 h-8 rounded-full hover:bg-stone-100 dark:hover:bg-slate-800 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="space-y-2">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <label class="text-xs font-bold text-stone-700 dark:text-slate-200">1. 已自動填好單字與格式規格的指令（JSON 陣列格式）</label>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="copyFallbackPrompt()" class="px-3 py-1.5 rounded-xl bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 text-xs font-semibold cursor-pointer">
+              <i class="fa-regular fa-copy mr-1"></i>複製指令
+            </button>
+            <button type="button" onclick="openGeminiAndCopyPrompt()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer">
+              <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>複製並開啟 Gemini
+            </button>
+          </div>
+        </div>
+        <textarea id="fallbackPromptTextarea" rows="7" readonly class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 text-xs font-mono leading-relaxed"></textarea>
+      </div>
+
+      <div class="space-y-2 pt-2 border-t border-stone-100 dark:border-slate-800">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <label class="text-xs font-bold text-stone-700 dark:text-slate-200">2. 貼上 Gemini 回傳的 JSON（支援 ```json 包裝或純陣列）</label>
+          <button type="button" onclick="pasteFallbackJsonFromClipboard()" class="px-2.5 py-1 rounded-lg bg-stone-100 dark:bg-slate-800 text-xs font-semibold cursor-pointer">
+            <i class="fa-solid fa-paste mr-1"></i>從剪貼簿貼上
+          </button>
+        </div>
+        <textarea id="fallbackJsonInput" rows="6" placeholder='[ { "word": "resilient", "phonetic": "/rɪˈzɪl.i.ənt/", ... } ]' class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-mono leading-relaxed"></textarea>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" onclick="closeFallbackPromptModal()" class="px-4 py-2 rounded-xl bg-stone-100 dark:bg-slate-800 text-xs font-semibold cursor-pointer">關閉</button>
+          <button type="button" onclick="importFallbackJsonWords()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">
+            <i class="fa-solid fa-file-import mr-1"></i>解析並加入單字庫
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -683,7 +739,7 @@
   </script>
 
   <script>
-    const ALLOWED_MODELS = ['gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-3.8-flash'];
+    const ALLOWED_MODELS = ['gemini-3.5-flash-lite', 'gemini-2.5-flash', 'gemini-3.8-flash', 'gemini-2.5-flash-lite'];
     const TW_LEVEL_ORDER = ['國小', '國中', '高中', '大學進階', '未分級'];
     const GEPT_LEVEL_ORDER = ['GEPT 初級', 'GEPT 中級', 'GEPT 中高級', 'GEPT 高級', '未分級'];
     const MEANING_PALETTE = [
@@ -696,7 +752,7 @@
     const getMeaningColor = (i) => MEANING_PALETTE[i % MEANING_PALETTE.length];
 
     let currentAccountKey = 'guest', words = [];
-    let settings = { apiKey: '', model: 'gemini-2.5-flash-lite', dailyGoal: 10, darkMode: false, fontSize: 'md', accent: 'en-US', rate: 1, autoSpeakFlip: false, backupInterval: 'words_20', lastBackupDate: null, wordsSinceBackup: 0, backupDismissedAt: 0 };
+    let settings = { apiKey: '', model: 'gemini-3.5-flash-lite', dailyGoal: 10, darkMode: false, fontSize: 'md', accent: 'en-US', rate: 1, autoSpeakFlip: false, backupInterval: 'words_20', lastBackupDate: null, wordsSinceBackup: 0, backupDismissedAt: 0 };
     let stats = { streak: 0, lastPracticeDate: null, dailyHistory: {}, totalPractices: 0, quizCorrect: 0, quizTotal: 0, spellingCorrect: 0, spellingTotal: 0, sentenceCount: 0 };
 
     let currentTab = 'bank', currentGroupMode = 'date', bankFilter = 'all', expandedWordIds = new Set();
@@ -791,13 +847,13 @@ let heatmapMonth = nowInit.getMonth(); // 0 代表 1 月、11 代表 12 月;
 
     function loadLocalAccount(uid) {
       words = [];
-      settings = { apiKey: '', model: 'gemini-2.5-flash-lite', dailyGoal: 10, darkMode: false, fontSize: 'md', accent: 'en-US', rate: 1, autoSpeakFlip: false, backupInterval: 'words_20', lastBackupDate: null, wordsSinceBackup: 0, backupDismissedAt: 0 };
+      settings = { apiKey: '', model: 'gemini-3.5-flash-lite', dailyGoal: 10, darkMode: false, fontSize: 'md', accent: 'en-US', rate: 1, autoSpeakFlip: false, backupInterval: 'words_20', lastBackupDate: null, wordsSinceBackup: 0, backupDismissedAt: 0 };
       stats = { streak: 0, lastPracticeDate: null, dailyHistory: {}, totalPractices: 0, quizCorrect: 0, quizTotal: 0, spellingCorrect: 0, spellingTotal: 0, sentenceCount: 0 };
       try {
         const d = JSON.parse(localStorage.getItem(accountStorageKey(uid)) || 'null');
         if (!d) return;
         words = Array.isArray(d.words) ? d.words : [];
-        settings = { ...settings, ...(d.settings || {}), apiKey: d.apiKey || '', model: ALLOWED_MODELS.includes(d.model) ? d.model : 'gemini-2.5-flash-lite', dailyGoal: clampGoal(d.dailyGoal) };
+        settings = { ...settings, ...(d.settings || {}), apiKey: d.apiKey || '', model: ALLOWED_MODELS.includes(d.model) ? d.model : 'gemini-3.5-flash-lite', dailyGoal: clampGoal(d.dailyGoal) };
         stats = { ...stats, ...(d.stats || {}), dailyHistory: (d.stats && d.stats.dailyHistory) || {} };
       } catch {}
     }
@@ -993,7 +1049,7 @@ let heatmapMonth = nowInit.getMonth(); // 0 代表 1 月、11 代表 12 月;
 
     function openSettingsModal() {
       document.getElementById('apiKeyInput').value = settings.apiKey || '';
-      document.getElementById('modelSelect').value = settings.model || 'gemini-2.5-flash-lite';
+      document.getElementById('modelSelect').value = settings.model || 'gemini-3.5-flash-lite';
       document.getElementById('dailyGoalInput').value = settings.dailyGoal || 10;
       document.getElementById('backupIntervalSelect').value = settings.backupInterval || 'words_20';
       document.getElementById('fontSizeSelect').value = settings.fontSize || 'md';
@@ -1086,7 +1142,7 @@ let heatmapMonth = nowInit.getMonth(); // 0 代表 1 月、11 代表 12 月;
       expandedWordIds.clear();
       settings = {
         apiKey: '',
-        model: 'gemini-2.5-flash-lite',
+        model: 'gemini-3.5-flash-lite',
         dailyGoal: 10,
         darkMode: false,
         fontSize: 'md',
@@ -1167,6 +1223,158 @@ let heatmapMonth = nowInit.getMonth(); // 0 代表 1 月、11 代表 12 月;
       words = []; persistAll(); closeSettingsModal();
     }
 
+
+    function buildGeminiVocabPrompt(targetWords) {
+      const list = Array.isArray(targetWords) && targetWords.length ? targetWords : ['resilient'];
+      return [
+        '你是台灣英文老師。請解析以下單字或片語：' + JSON.stringify(list),
+        '請嚴格只回傳合法的 JSON 陣列（不要多餘前言或結語），每個元素必須包含以下欄位：',
+        '{',
+        '  "word": "英文單字或片語",',
+        '  "phonetic": "音標，例如 /rɪˈzɪl.i.ənt/",',
+        '  "twLevel": "國小|國中|高中|大學進階 其中之一",',
+        '  "geptLevel": "GEPT 初級|GEPT 中級|GEPT 中高級|GEPT 高級 其中之一",',
+        '  "category": "主題分類，例如 情緒與性格",',
+        '  "simpleEnglishDef": "用非常簡單的英文解釋",',
+        '  "collocations": ["常見搭配詞1", "常見搭配詞2"],',
+        '  "morphology": {',
+        '    "prefix": "字首或空字串",',
+        '    "root": "字根或空字串",',
+        '    "suffix": "字尾或空字串",',
+        '    "wordFamily": ["詞族衍生1", "詞族衍生2"]',
+        '  },',
+        '  "meanings": [',
+        '    {',
+        '      "partOfSpeech": "詞性代號，如 adj. / n. / v. / phr.",',
+        '      "definition": "繁體中文釋義",',
+        '      "usage": "用法說明",',
+        '      "exampleEn": "英文例句",',
+        '      "exampleZh": "例句中譯"',
+        '    }',
+        '  ]',
+        '}'
+      ].join('\n');
+    }
+
+    function openFallbackPromptModal() {
+      const rawText = document.getElementById('newWordInput')?.value || '';
+      const targets = parseBatchWords(rawText);
+      if (!targets.length) {
+        showToast('請先在上方輸入至少 1 個想新增的單字', 'warning');
+        document.getElementById('newWordInput')?.focus();
+        return;
+      }
+      document.getElementById('fallbackPromptTextarea').value = buildGeminiVocabPrompt(targets);
+      document.getElementById('fallbackJsonInput').value = '';
+      document.getElementById('fallbackPromptModal').classList.remove('hidden');
+    }
+
+    function closeFallbackPromptModal() {
+      document.getElementById('fallbackPromptModal').classList.add('hidden');
+    }
+
+    async function copyFallbackPrompt() {
+      const text = document.getElementById('fallbackPromptTextarea')?.value || '';
+      if (!text) return false;
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('已複製 Gemini 指令到剪貼簿！', 'success');
+        return true;
+      } catch {
+        const ta = document.getElementById('fallbackPromptTextarea');
+        ta.focus();
+        ta.select();
+        document.execCommand('copy');
+        showToast('已複製 Gemini 指令！', 'success');
+        return true;
+      }
+    }
+
+    async function openGeminiAndCopyPrompt() {
+      await copyFallbackPrompt();
+      window.open('https://gemini.google.com/app', '_blank', 'noopener,noreferrer');
+    }
+
+    async function pasteFallbackJsonFromClipboard() {
+      try {
+        const text = await navigator.clipboard.readText();
+        if (text) {
+          document.getElementById('fallbackJsonInput').value = text;
+          showToast('已從剪貼簿貼上 JSON', 'info');
+        }
+      } catch {
+        showToast('瀏覽器阻擋剪貼簿讀取，請直接按 Ctrl/Cmd + V 貼上', 'warning');
+      }
+    }
+
+    function importFallbackJsonWords() {
+      const rawJson = (document.getElementById('fallbackJsonInput')?.value || '').trim();
+      if (!rawJson) {
+        showToast('請先貼上 Gemini 回傳的 JSON', 'warning');
+        return;
+      }
+      let parsed;
+      try {
+        parsed = extractJson(rawJson);
+      } catch (err) {
+        showToast(`JSON 格式無效：${err?.message || '請檢查括號與逗號'}`, 'error');
+        return;
+      }
+      const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.words) ? parsed.words : [parsed]);
+      const batchTag = (document.getElementById('batchTagInput')?.value || '').trim();
+      const existing = new Set(words.map(w => (w.word || '').trim().toLowerCase()));
+      let added = 0, skipped = 0;
+
+      list.forEach((r, idx) => {
+        const wText = String(r?.word || '').trim();
+        if (!wText) { skipped++; return; }
+        if (existing.has(wText.toLowerCase())) { skipped++; return; }
+        existing.add(wText.toLowerCase());
+        const mergedTags = Array.from(new Set([...(Array.isArray(r.tags) ? r.tags : []), ...(batchTag ? [batchTag] : [])]));
+        const entry = {
+          id: 'w_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6) + idx,
+          word: wText,
+          phonetic: r.phonetic || '',
+          twLevel: TW_LEVEL_ORDER.includes(r.twLevel) ? r.twLevel : '未分級',
+          geptLevel: GEPT_LEVEL_ORDER.includes(r.geptLevel) ? r.geptLevel : '未分級',
+          category: r.category || '其他',
+          simpleEnglishDef: r.simpleEnglishDef || '',
+          collocations: Array.isArray(r.collocations) ? r.collocations : [],
+          morphology: {
+            prefix: r.morphology?.prefix || '',
+            root: r.morphology?.root || '',
+            suffix: r.morphology?.suffix || '',
+            wordFamily: Array.isArray(r.morphology?.wordFamily) ? r.morphology.wordFamily : []
+          },
+          mnemonic: r.mnemonic || '',
+          tags: mergedTags,
+          isBoss: Boolean(r.isBoss),
+          wrongCount: Number(r.wrongCount) || 0,
+          meanings: Array.isArray(r.meanings) ? r.meanings : [],
+          createdAt: Date.now(),
+          createdDate: getTodayStr(),
+          interval: 0,
+          repetition: 0,
+          easeFactor: 2.5,
+          nextReview: Date.now()
+        };
+        words.unshift(entry);
+        expandedWordIds.add(entry.id);
+        added++;
+      });
+
+      if (added > 0) {
+        settings.wordsSinceBackup = (settings.wordsSinceBackup || 0) + added;
+        persistAll();
+        document.getElementById('newWordInput').value = '';
+        document.getElementById('batchCountHint').textContent = '已偵測：0 個單字';
+        closeFallbackPromptModal();
+        showToast(`已匯入 ${added} 個單字${skipped ? `（略過 ${skipped} 筆重複或無效）` : ''}！`, 'success');
+      } else {
+        showToast(`沒有新增任何單字（略過 ${skipped} 筆）`, 'warning');
+      }
+    }
+
     function extractJson(raw) {
       const c = raw.replace(/```json\s*/gi, '').replace(/```/g, '').trim();
       try { return JSON.parse(c); } catch {
@@ -1182,7 +1390,7 @@ let heatmapMonth = nowInit.getMonth(); // 0 代表 1 月、11 代表 12 月;
       if (!settings.apiKey) throw new Error('尚未設定 Gemini API Key');
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 30000);
-      const modelName = ALLOWED_MODELS.includes(settings.model) ? settings.model : 'gemini-2.5-flash-lite';
+      const modelName = ALLOWED_MODELS.includes(settings.model) ? settings.model : 'gemini-3.5-flash-lite';
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(settings.apiKey)}`;
       try {
         const res = await fetch(url, {
@@ -1263,7 +1471,7 @@ meanings:[{partOfSpeech,definition,usage,exampleEn,exampleZh}]`;
             words.unshift(entry); expandedWordIds.add(entry.id); added++;
           });
         } catch (err) {
-          showToast(`批次解析失敗：${err?.message || '未知錯誤'}`, 'error');
+          showToast(`批次解析失敗（可點「一鍵轉送 Gemini 產 JSON」備援）：${err?.message || '未知錯誤'}`, 'error');
         }
       }
       settings.wordsSinceBackup = (settings.wordsSinceBackup || 0) + added;
