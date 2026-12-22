@@ -264,12 +264,12 @@
     <div id="tab-practice" class="hidden space-y-5 animate-fade-in">
       <div class="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900 p-3 rounded-2xl border border-stone-200/80 dark:border-slate-800 shadow-sm">
         <div class="flex flex-wrap gap-1.5 sm:gap-2">
-          <button data-mode="flashcard" class="practice-mode-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer">翻轉字卡</button>
-          <button data-mode="quiz" class="practice-mode-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer">選擇題</button>
-          <button data-mode="spelling" class="practice-mode-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer">聽寫</button>
-          <button data-mode="cloze" class="practice-mode-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer">填空</button>
-          <button data-mode="matching" class="practice-mode-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer">配對消消樂</button>
-          <button data-mode="sentence" class="practice-mode-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer">造句批改</button>
+          <button data-mode="flashcard" class="practice-mode-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer">翻轉字卡 <span class="text-[10px] opacity-80">+2~5分</span></button>
+          <button data-mode="quiz" class="practice-mode-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer">選擇題 <span class="text-[10px] opacity-80">+15分</span></button>
+          <button data-mode="spelling" class="practice-mode-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer">聽寫 <span class="text-[10px] opacity-80">+20分</span></button>
+          <button data-mode="cloze" class="practice-mode-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer">填空 <span class="text-[10px] opacity-80">+20分</span></button>
+          <button data-mode="matching" class="practice-mode-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer">配對消消樂 <span class="text-[10px] opacity-80">+10分/組</span></button>
+          <button data-mode="sentence" class="practice-mode-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer">造句批改 <span class="text-[10px] opacity-80">+25分</span></button>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs px-2">
           <label class="flex items-center gap-1 cursor-pointer">
@@ -515,11 +515,12 @@
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div class="flex items-center gap-1.5">
-            <button type="button" id="lbSortScoreBtn" onclick="setLeaderboardSort('score')" class="px-3 py-1.5 rounded-xl bg-stone-800 text-white font-semibold cursor-pointer">依學習分數</button>
-            <button type="button" id="lbSortStreakBtn" onclick="setLeaderboardSort('streak')" class="px-3 py-1.5 rounded-xl bg-stone-100 dark:bg-slate-800 font-semibold cursor-pointer">依連續天數</button>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" id="lbSortCompositeBtn" onclick="setLeaderboardSort('composite')" class="px-3 py-1.5 rounded-xl bg-stone-800 text-white font-semibold cursor-pointer">綜合成績（比例）</button>
+            <button type="button" id="lbSortScoreBtn" onclick="setLeaderboardSort('score')" class="px-3 py-1.5 rounded-xl bg-stone-100 dark:bg-slate-800 font-semibold cursor-pointer">總分數</button>
+            <button type="button" id="lbSortStreakBtn" onclick="setLeaderboardSort('streak')" class="px-3 py-1.5 rounded-xl bg-stone-100 dark:bg-slate-800 font-semibold cursor-pointer">連續天數</button>
           </div>
-          <span id="lbSourceBadge" class="text-stone-400">分數規則：選擇題 +15、聽寫/填空 +20、配對 +10、造句 +25、翻卡 +5</span>
+          <span id="lbSourceBadge" class="text-stone-400">綜合成績 = 總分數 × 65% + (連續天數 × 20) × 35%</span>
         </div>
 
         <div class="overflow-x-auto">
@@ -528,7 +529,8 @@
               <tr class="border-b border-stone-200 dark:border-slate-800 text-xs text-stone-500">
                 <th class="py-2.5 px-3 w-16">名次</th>
                 <th class="py-2.5 px-3">暱稱 / 帳號</th>
-                <th class="py-2.5 px-3 text-right">學習分數</th>
+                <th class="py-2.5 px-3 text-right">綜合成績</th>
+                <th class="py-2.5 px-3 text-right">總分數</th>
                 <th class="py-2.5 px-3 text-right">連續天數</th>
                 <th class="py-2.5 px-3 text-right hidden sm:table-cell">累計練習</th>
               </tr>
@@ -1270,7 +1272,9 @@ let heatmapMonth = nowInit.getMonth(); // 0 代表 1 月、11 代表 12 月;
         createdDate: raw.createdDate || getTodayStr(), nextReview: raw.nextReview || Date.now()
       }));
       for (const [day, c] of Object.entries(pendingImportBatch.historyMerge)) stats.dailyHistory[day] = Math.max(stats.dailyHistory[day] || 0, Number(c) || 0);
-      persistAll(); cancelImportPreview(); closeSettingsModal(); const addedCount = pendingImportBatch.toAdd.length;
+      const addedCount = pendingImportBatch.toAdd.length;
+      if (addedCount > 0) adjustScore(addedCount * 2, `合併匯入 ${addedCount} 個單字`);
+      persistAll(); cancelImportPreview(); closeSettingsModal();
       showToast(`已合併新增 ${addedCount} 筆！`, 'success');
     }
 
@@ -1524,6 +1528,7 @@ let heatmapMonth = nowInit.getMonth(); // 0 代表 1 月、11 代表 12 月;
 
       if (added > 0) {
         settings.wordsSinceBackup = (settings.wordsSinceBackup || 0) + added;
+        adjustScore(added * 2, `匯入 ${added} 個單字`);
         persistAll();
         document.getElementById('newWordInput').value = '';
         document.getElementById('batchCountHint').textContent = '已偵測：0 個單字';
@@ -1699,8 +1704,8 @@ meanings:[{partOfSpeech,definition,usage,exampleEn,exampleZh}]`;
         }
       }
       settings.wordsSinceBackup = (settings.wordsSinceBackup || 0) + added;
+      if (added > 0) adjustScore(added * 2, `新增 ${added} 個單字`);
       persistAll(); btn.disabled = false; status.classList.add('hidden'); ta.value = '';
-      showToast(`新增 ${added} 個單字！`, 'success');
     }
 
     // 2. 語速與口音發音
@@ -1726,6 +1731,22 @@ meanings:[{partOfSpeech,definition,usage,exampleEn,exampleZh}]`;
     function getPracticePool() {
       const wrongOnly = document.getElementById('wrongOnlyToggle')?.checked;
       return wrongOnly ? words.filter(w => (w.wrongCount || 0) > 0) : words;
+    }
+
+    // 計算綜合成績（總分數 65% + 連續天數換算分數 35%）
+    function calcCompositeScore(score, streak) {
+      return Math.round((Number(score) || 0) * 0.65 + (Number(streak) || 0) * 20 * 0.35);
+    }
+
+    // 調整分數並顯示提示（避免分數低於 0）
+    function adjustScore(delta, reasonText = '') {
+      const current = Number(stats.score || 0);
+      stats.score = Math.max(0, current + delta);
+      if (delta > 0 && reasonText) {
+        showToast(`${reasonText}（+${delta} 分）`, 'success');
+      } else if (delta < 0 && reasonText) {
+        showToast(`${reasonText}（${delta} 分）`, 'warning');
+      }
     }
 
     function updateStatsUI() {
@@ -1843,11 +1864,14 @@ meanings:[{partOfSpeech,definition,usage,exampleEn,exampleZh}]`;
       persistAll(); closeEditModal(); showToast('已更新單字資料', 'success');
     }
     async function deleteWord(id) {
-      const w = words.find(x => x.id === id); if (!w || !(await askConfirm('刪除單字', `確定刪除「${w.word}」？`))) return;
-      words = words.filter(x => x.id !== id); persistAll();
+      const w = words.find(x => x.id === id);
+      if (!w || !(await askConfirm('刪除單字', `確定刪除「${w.word}」？（刪除單字將扣 2 分）`))) return;
+      words = words.filter(x => x.id !== id);
+      adjustScore(-2, `已刪除「${w.word}」`);
+      persistAll();
     }
 
-    function recordPracticeToday(type, isCorrect = null) {
+    function recordPracticeToday(type, isCorrect = null, customScore = null) {
       const today = getTodayStr();
       if (stats.lastPracticeDate !== today) { stats.streak = (stats.lastPracticeDate && Math.round((new Date(today) - new Date(stats.lastPracticeDate)) / 86400000) === 1) ? stats.streak + 1 : 1; stats.lastPracticeDate = today; }
       const prevCount = Number(stats.dailyHistory[today] || 0);
@@ -1857,7 +1881,9 @@ meanings:[{partOfSpeech,definition,usage,exampleEn,exampleZh}]`;
       const goal = settings.dailyGoal || 10;
       const justReachedGoal = prevCount < goal && nextCount >= goal;
       let earned = 5;
-      if (type === 'quiz' && isCorrect !== null) {
+      if (customScore !== null) {
+        earned = customScore;
+      } else if (type === 'quiz' && isCorrect !== null) {
         stats.quizTotal++;
         if (isCorrect) { stats.quizCorrect++; earned = 15; } else { earned = 3; }
       } else if ((type === 'spelling' || type === 'cloze') && isCorrect !== null) {
@@ -1926,7 +1952,9 @@ meanings:[{partOfSpeech,definition,usage,exampleEn,exampleZh}]`;
       if (isFcFlipped && settings.autoSpeakFlip && currentFcWord) speakText(currentFcWord.word);
     }
     function rateFlashcard(q) {
-      if (!currentFcWord) return; recordPracticeToday('flashcard');
+      if (!currentFcWord) return;
+      const fcPoints = q === 0 ? 2 : q === 1 ? 4 : 5;
+      recordPracticeToday('flashcard', null, fcPoints);
       const w = words.find(x => x.id === currentFcWord.id);
       if (w) {
         if (q === 0) { w.interval = 0; w.wrongCount = (w.wrongCount || 0) + 1; fcQueue.push(fcQueue.shift()); }
@@ -2171,7 +2199,7 @@ meanings:[{partOfSpeech,definition,usage,exampleEn,exampleZh}]`;
     }
 
 
-    let leaderboardSortBy = 'score';
+    let leaderboardSortBy = 'composite';
     let cachedRemoteLeaderboard = [];
 
     function getDefaultNickname() {
@@ -2197,23 +2225,32 @@ meanings:[{partOfSpeech,definition,usage,exampleEn,exampleZh}]`;
 
     function setLeaderboardSort(mode) {
       leaderboardSortBy = mode;
-      document.getElementById('lbSortScoreBtn').className = mode === 'score'
-        ? 'px-3 py-1.5 rounded-xl bg-stone-800 text-white font-semibold cursor-pointer'
-        : 'px-3 py-1.5 rounded-xl bg-stone-100 dark:bg-slate-800 font-semibold cursor-pointer';
-      document.getElementById('lbSortStreakBtn').className = mode === 'streak'
-        ? 'px-3 py-1.5 rounded-xl bg-stone-800 text-white font-semibold cursor-pointer'
-        : 'px-3 py-1.5 rounded-xl bg-stone-100 dark:bg-slate-800 font-semibold cursor-pointer';
+      const btnMap = {
+        composite: 'lbSortCompositeBtn',
+        score: 'lbSortScoreBtn',
+        streak: 'lbSortStreakBtn'
+      };
+      Object.entries(btnMap).forEach(([k, id]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.className = mode === k
+          ? 'px-3 py-1.5 rounded-xl bg-stone-800 text-white font-semibold cursor-pointer'
+          : 'px-3 py-1.5 rounded-xl bg-stone-100 dark:bg-slate-800 font-semibold cursor-pointer';
+      });
       renderLeaderboard();
     }
 
     async function syncLeaderboardEntry() {
       const user = window.firebaseBridge?.currentUser;
       const entryId = user ? user.uid : 'guest_local';
+      const myScore = Number(stats.score || 0);
+      const myStreak = Number(stats.streak || 0);
       const entry = {
         id: entryId,
         nickname: getDefaultNickname(),
-        score: Number(stats.score || 0),
-        streak: Number(stats.streak || 0),
+        score: myScore,
+        streak: myStreak,
+        compositeScore: calcCompositeScore(myScore, myStreak),
         totalPractices: Number(stats.totalPractices || 0),
         isGuest: !user
       };
@@ -2247,6 +2284,7 @@ meanings:[{partOfSpeech,definition,usage,exampleEn,exampleZh}]`;
     function renderLeaderboard() {
       const myScore = Number(stats.score || 0);
       const myStreak = Number(stats.streak || 0);
+      const myComposite = calcCompositeScore(myScore, myStreak);
       const myNick = getDefaultNickname();
       const user = window.firebaseBridge?.currentUser;
       const myId = user ? user.uid : 'guest_local';
@@ -2256,33 +2294,47 @@ meanings:[{partOfSpeech,definition,usage,exampleEn,exampleZh}]`;
         nickname: myNick,
         score: myScore,
         streak: myStreak,
+        compositeScore: myComposite,
         totalPractices: Number(stats.totalPractices || 0),
         isMe: true
       };
 
       const map = new Map();
       cachedRemoteLeaderboard.forEach(item => {
-        if (item?.id) map.set(item.id, { ...item, isMe: item.id === myId });
+        if (item?.id) {
+          const s = Number(item.score || 0);
+          const st = Number(item.streak || 0);
+          map.set(item.id, {
+            ...item,
+            score: s,
+            streak: st,
+            compositeScore: calcCompositeScore(s, st),
+            isMe: item.id === myId
+          });
+        }
       });
       map.set(myId, myEntry);
 
       const rows = Array.from(map.values()).sort((a, b) => {
         if (leaderboardSortBy === 'streak') {
-          return (Number(b.streak || 0) - Number(a.streak || 0)) || (Number(b.score || 0) - Number(a.score || 0));
+          return (b.streak - a.streak) || (b.score - a.score);
         }
-        return (Number(b.score || 0) - Number(a.score || 0)) || (Number(b.streak || 0) - Number(a.streak || 0));
+        if (leaderboardSortBy === 'score') {
+          return (b.score - a.score) || (b.streak - a.streak);
+        }
+        return (b.compositeScore - a.compositeScore) || (b.score - a.score);
       });
 
       const myScoreEl = document.getElementById('lbMyScore');
       const myStreakEl = document.getElementById('lbMyStreak');
-      if (myScoreEl) myScoreEl.textContent = myScore;
+      if (myScoreEl) myScoreEl.textContent = `${myScore}（綜合 ${myComposite}）`;
       if (myStreakEl) myStreakEl.textContent = myStreak;
 
       const badgeEl = document.getElementById('lbSourceBadge');
       if (badgeEl) {
         badgeEl.textContent = user
-          ? '已連線雲端排行榜（選擇題 +15、聽寫/填空 +20、配對 +10、造句 +25）'
-          : '本機預覽模式（登入 Google 可與其他帳號同步雲端排行榜）';
+          ? '已連線雲端｜綜合成績 = 總分數 × 65% + (連續天數 × 20) × 35%'
+          : '本機模式｜新增單字 +2、刪除 -2｜綜合成績 = 總分數 × 65% + (連續天數 × 20) × 35%';
       }
 
       const tbody = document.getElementById('leaderboardTableBody');
@@ -2295,8 +2347,9 @@ meanings:[{partOfSpeech,definition,usage,exampleEn,exampleZh}]`;
           <tr class="${r.isMe ? 'bg-indigo-50/60 dark:bg-indigo-950/30 font-semibold' : ''}">
             <td class="py-3 px-3 text-base">${medal}</td>
             <td class="py-3 px-3">${escapeHtml(r.nickname || '學員')}${meTag}</td>
-            <td class="py-3 px-3 text-right text-indigo-600 dark:text-indigo-400 font-bold">${Number(r.score || 0)} 分</td>
-            <td class="py-3 px-3 text-right text-amber-600 dark:text-amber-400 font-semibold">${Number(r.streak || 0)} 天</td>
+            <td class="py-3 px-3 text-right text-emerald-600 dark:text-emerald-400 font-bold">${r.compositeScore}</td>
+            <td class="py-3 px-3 text-right text-indigo-600 dark:text-indigo-400 font-bold">${r.score} 分</td>
+            <td class="py-3 px-3 text-right text-amber-600 dark:text-amber-400 font-semibold">${r.streak} 天</td>
             <td class="py-3 px-3 text-right text-stone-500 hidden sm:table-cell">${Number(r.totalPractices || 0)} 次</td>
           </tr>
         `;
