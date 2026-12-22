@@ -450,11 +450,13 @@
 
     <!-- 學習分析 -->
     <div id="tab-analytics" class="hidden space-y-5 animate-fade-in">
-      <section class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+      <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-indigo-200/80 dark:border-indigo-900/60"><div class="text-xs text-stone-500 mb-1">我的總分數</div><div class="text-2xl font-bold text-indigo-600" id="anTotalScore">0</div><div class="text-[11px] text-stone-400 mt-0.5" id="anCompositeSub">綜合 0</div></div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-amber-200/80 dark:border-amber-900/60"><div class="text-xs text-stone-500 mb-1">最高連續天數</div><div class="text-2xl font-bold text-amber-600" id="anBestStreak">0 天</div><div class="text-[11px] text-stone-400 mt-0.5" id="anCurrentStreakSub">目前連續 0 天</div></div>
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-stone-200/70 dark:border-slate-800"><div class="text-xs text-stone-500 mb-1">整體熟記率</div><div class="text-2xl font-bold text-emerald-600" id="anMasteryRate">0%</div><div class="text-[11px] text-stone-400 mt-0.5" id="anMasterySub">0 / 0</div></div>
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-stone-200/70 dark:border-slate-800"><div class="text-xs text-stone-500 mb-1">選擇題答對率</div><div class="text-2xl font-bold text-blue-600" id="anQuizRate">--</div><div class="text-[11px] text-stone-400 mt-0.5" id="anQuizSub">尚未測驗</div></div>
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-stone-200/70 dark:border-slate-800"><div class="text-xs text-stone-500 mb-1">聽寫／填空正確率</div><div class="text-2xl font-bold text-indigo-600" id="anSpellingRate">--</div><div class="text-[11px] text-stone-400 mt-0.5" id="anSpellingSub">尚未測驗</div></div>
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-stone-200/70 dark:border-slate-800"><div class="text-xs text-stone-500 mb-1">累計練習次數</div><div class="text-2xl font-bold text-amber-600" id="anTotalPractices">0</div><div class="text-[11px] text-stone-400 mt-0.5" id="anStreakSub">連續 0 天</div></div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-stone-200/70 dark:border-slate-800"><div class="text-xs text-stone-500 mb-1">聽寫／填空正確率</div><div class="text-2xl font-bold text-violet-600" id="anSpellingRate">--</div><div class="text-[11px] text-stone-400 mt-0.5" id="anSpellingSub">尚未測驗</div></div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-stone-200/70 dark:border-slate-800"><div class="text-xs text-stone-500 mb-1">累計練習次數</div><div class="text-2xl font-bold text-rose-600" id="anTotalPractices">0</div><div class="text-[11px] text-stone-400 mt-0.5" id="anStreakSub">連續 0 天</div></div>
       </section>
       <section class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-stone-200/80 dark:border-slate-800">
         <div class="flex items-center justify-between mb-4"><h2 class="text-sm font-bold">近 7 天每日學習數量（長條圖）</h2><span class="text-xs text-stone-400">目標：<strong id="anGoalLabel" class="text-indigo-600">10</strong> 個</span></div>
@@ -476,6 +478,9 @@
           <div class="h-52 mb-3"><canvas id="anGeptPieCanvas"></canvas></div>
           <div id="anGeptLevelChart" class="space-y-2"></div>
         </div>
+      </section>
+    </div>
+
     <!-- 線上排行榜 -->
     <div id="tab-leaderboard" class="hidden space-y-5 animate-fade-in">
       <section class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-stone-200/80 dark:border-slate-800 shadow-sm space-y-4">
@@ -2364,14 +2369,43 @@ meanings:[{partOfSpeech,definition,usage,exampleEn,exampleZh}]`;
       analyticsCharts[key] = new Chart(canvas.getContext('2d'), config);
     }
 
+    function computeBestStreak() {
+      const activeDates = Object.entries(stats.dailyHistory || {})
+        .filter(([, count]) => Number(count) > 0)
+        .map(([d]) => d)
+        .sort();
+      let best = Number(stats.bestStreak || 0);
+      let cur = 0;
+      let prevTime = null;
+      for (const dateStr of activeDates) {
+        const t = new Date(dateStr + 'T00:00:00').getTime();
+        if (prevTime !== null && Math.round((t - prevTime) / 86400000) === 1) {
+          cur += 1;
+        } else {
+          cur = 1;
+        }
+        prevTime = t;
+        if (cur > best) best = cur;
+      }
+      return Math.max(best, Number(stats.streak || 0));
+    }
+
     function renderAnalytics() {
       const total = words.length, mastered = words.filter(w => (w.interval || 0) >= 7).length;
+      const myScore = Number(stats.score || 0);
+      const myStreak = Number(stats.streak || 0);
+      const bestStreak = computeBestStreak();
+      const myComposite = calcCompositeScore(myScore, myStreak);
+      document.getElementById('anTotalScore').textContent = myScore;
+      document.getElementById('anCompositeSub').textContent = `綜合成績 ${myComposite}`;
+      document.getElementById('anBestStreak').textContent = `${bestStreak} 天`;
+      document.getElementById('anCurrentStreakSub').textContent = `目前連續 ${myStreak} 天`;
       document.getElementById('anMasteryRate').textContent = `${total ? Math.round((mastered / total) * 100) : 0}%`;
       document.getElementById('anMasterySub').textContent = `${mastered} / ${total}`;
       document.getElementById('anQuizRate').textContent = stats.quizTotal ? `${Math.round((stats.quizCorrect / stats.quizTotal) * 100)}%` : '--';
       document.getElementById('anSpellingRate').textContent = stats.spellingTotal ? `${Math.round((stats.spellingCorrect / stats.spellingTotal) * 100)}%` : '--';
       document.getElementById('anTotalPractices').textContent = stats.totalPractices || 0;
-      document.getElementById('anStreakSub').textContent = `連續 ${stats.streak || 0} 天`;
+      document.getElementById('anStreakSub').textContent = `連續 ${myStreak} 天`;
       const goal = settings.dailyGoal || 10; document.getElementById('anGoalLabel').textContent = goal;
 
       const days7 = Array.from({ length: 7 }, (_, i) => {
