@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#4f46e5" />
-  <title>Alibuda School 英文單字救星 v12（8 級制排行榜整合版）</title>
+  <title>Alibuda School 英文單字救星 v13（常錯字TOP10對比＋熟記清單版）</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -144,7 +144,7 @@
         <div class="flex items-center justify-between text-stone-500 dark:text-slate-400 text-xs font-medium mb-1"><span>錯題 / 到期搶救</span><i class="fa-solid fa-clock-rotate-left text-rose-500"></i></div>
         <div class="text-xl sm:text-2xl font-bold text-rose-600"><span id="statWrong">0</span> <span class="text-xs font-normal text-stone-400">/ <span id="statDecay">0</span>急</span></div>
       </div>
-      <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 sm:p-4 border border-stone-200/70 dark:border-slate-800 shadow-sm">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 sm:p-4 border border-stone-200/70 dark:border-slate-800 shadow-sm cursor-pointer hover:border-emerald-300 transition" onclick="openMasteredWordsModal()" title="點擊查看完全記熟的單字">
         <div class="flex items-center justify-between text-stone-500 dark:text-slate-400 text-xs font-medium mb-1"><span>已熟記 / 大魔王</span><i class="fa-solid fa-skull-crossbones text-amber-500"></i></div>
         <div class="text-xl sm:text-2xl font-bold text-emerald-600"><span id="statMastered">0</span> <span class="text-xs font-normal text-amber-500">/ <span id="statBoss">0</span>★</span></div>
       </div>
@@ -307,6 +307,7 @@
             <option value="rescue">範圍：快忘記搶救（48h）</option>
             <option value="wrong">範圍：專攻答錯字</option>
             <option value="boss">範圍：大魔王星號 ★</option>
+            <option value="custom">範圍：指定常錯重測清單</option>
           </select>
           <select id="practiceTagSelect" onchange="onPracticeScopeChange()" class="px-2.5 py-1.5 rounded-lg border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-800">
             <option value="">全部標籤</option>
@@ -321,6 +322,12 @@
             <option value="1.15">1.15x 稍快</option>
           </select>
         </div>
+      </div>
+
+      <!-- 自訂常錯重測橫幅 -->
+      <div id="customRetestBanner" class="hidden p-3 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200 text-xs flex flex-wrap items-center justify-between gap-2">
+        <span><i class="fa-solid fa-bullseye mr-1"></i>目前鎖定重測清單：<strong id="customRetestLabel">0 個常錯字</strong></span>
+        <button type="button" onclick="clearCustomRetestScope()" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 text-stone-700 dark:text-slate-200 font-semibold cursor-pointer">解除鎖定</button>
       </div>
 
       <div id="practiceEmpty" class="hidden bg-white dark:bg-slate-900 rounded-3xl p-10 border border-dashed border-stone-300 text-center">
@@ -556,20 +563,42 @@
       </div>
     </div>
 
-    <!-- 學習分析（已移除頭銜制度，保留道具商店與拼字弱點診斷） -->
+    <!-- 學習分析（含完全記熟單字數可點擊卡片＋方案 A 常錯單字 TOP 10） -->
     <div id="tab-analytics" class="hidden space-y-5 animate-fade-in">
-      <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
+      <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3 sm:gap-4">
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-indigo-200/80 dark:border-indigo-900/60"><div class="text-xs text-stone-500 mb-1">我的總分數</div><div class="text-2xl font-bold text-indigo-600" id="anTotalScore">0</div><div class="text-[11px] text-stone-400 mt-0.5" id="anCompositeSub">綜合 0</div></div>
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-amber-200/80 dark:border-amber-900/60"><div class="text-xs text-stone-500 mb-1">最高連續天數</div><div class="text-2xl font-bold text-amber-600" id="anBestStreak">0 天</div><div class="text-[11px] text-stone-400 mt-0.5" id="anCurrentStreakSub">目前連續 0 天</div></div>
+        <button type="button" onclick="openMasteredWordsModal()" class="text-left bg-emerald-50/70 dark:bg-emerald-950/30 hover:bg-emerald-100/80 dark:hover:bg-emerald-950/50 rounded-2xl p-4 border-2 border-emerald-300 dark:border-emerald-700 transition cursor-pointer shadow-sm">
+          <div class="text-xs text-emerald-700 dark:text-emerald-300 font-semibold mb-1 flex items-center justify-between">
+            <span>完全記熟的單字</span>
+            <i class="fa-solid fa-up-right-from-square text-[10px]"></i>
+          </div>
+          <div class="text-2xl font-bold text-emerald-600 dark:text-emerald-400" id="anMasteredCount">0</div>
+          <div class="text-[11px] text-emerald-700/80 dark:text-emerald-300/80 mt-0.5">點擊查看清單</div>
+        </button>
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-stone-200/70 dark:border-slate-800"><div class="text-xs text-stone-500 mb-1">整體熟記率</div><div class="text-2xl font-bold text-emerald-600" id="anMasteryRate">0%</div><div class="text-[11px] text-stone-400 mt-0.5" id="anMasterySub">0 / 0</div></div>
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-stone-200/70 dark:border-slate-800"><div class="text-xs text-stone-500 mb-1">選擇題答對率</div><div class="text-2xl font-bold text-blue-600" id="anQuizRate">--</div><div class="text-[11px] text-stone-400 mt-0.5" id="anQuizSub">尚未測驗</div></div>
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-stone-200/70 dark:border-slate-800"><div class="text-xs text-stone-500 mb-1">聽寫／填空正確率</div><div class="text-2xl font-bold text-violet-600" id="anSpellingRate">--</div><div class="text-[11px] text-stone-400 mt-0.5" id="anSpellingSub">尚未測驗</div></div>
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-stone-200/70 dark:border-slate-800"><div class="text-xs text-stone-500 mb-1">累計練習次數</div><div class="text-2xl font-bold text-rose-600" id="anTotalPractices">0</div><div class="text-[11px] text-stone-400 mt-0.5" id="anStreakSub">連續 0 天</div></div>
       </section>
 
-      <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-stone-200/80 dark:border-slate-800 space-y-3">
-          <h2 class="text-sm font-bold flex items-center gap-2"><i class="fa-solid fa-store text-sky-500"></i>分數道具商店</h2>
+      <!-- 方案 A：常錯單字與錯字對比 TOP 10 -->
+      <section class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-rose-200/80 dark:border-rose-900/50 space-y-4 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold flex items-center gap-2"><i class="fa-solid fa-spell-check text-rose-500"></i>常錯單字與錯字對比（TOP 10）</h2>
+            <p class="text-xs text-stone-500 dark:text-slate-400 mt-0.5">紅色標示你常打錯的位置，綠色標示正確拼法，並列出錯誤次數與錯誤機率。</p>
+          </div>
+          <button type="button" onclick="retestTopErrors()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer shadow-sm">
+            <i class="fa-solid fa-rotate-right mr-1"></i>一鍵重測 TOP 10
+          </button>
+        </div>
+        <div id="spellingWeaknessBox" class="space-y-2.5 text-xs"></div>
+      </section>
+
+      <section class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-stone-200/80 dark:border-slate-800 space-y-3">
+        <h2 class="text-sm font-bold flex items-center gap-2"><i class="fa-solid fa-store text-sky-500"></i>分數道具商店</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-sky-50/70 dark:bg-sky-950/30 text-xs">
             <div><div class="font-bold">連續天數凍結盾（目前：<span id="shopShieldCount">0</span> 個）</div><div class="text-stone-500">漏練一天時自動保住 Streak</div></div>
             <button type="button" onclick="buyItem('shield', 120)" class="px-3 py-1.5 rounded-lg bg-sky-600 text-white font-semibold cursor-pointer">兌換（120分）</button>
@@ -578,11 +607,6 @@
             <div><div class="font-bold">50/50 刪去法道具（目前：<span id="shop5050Count">0</span> 個）</div><div class="text-stone-500">選擇題去掉兩個錯誤選項</div></div>
             <button type="button" onclick="buyItem('fifty', 60)" class="px-3 py-1.5 rounded-lg bg-amber-600 text-white font-semibold cursor-pointer">兌換（60分）</button>
           </div>
-        </div>
-
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-stone-200/80 dark:border-slate-800 space-y-3">
-          <h2 class="text-sm font-bold flex items-center gap-2"><i class="fa-solid fa-stethoscope text-rose-500"></i>拼字弱點診斷（字母混淆熱區）</h2>
-          <div id="spellingWeaknessBox" class="grid grid-cols-2 gap-2.5 text-xs"></div>
         </div>
       </section>
 
@@ -804,6 +828,20 @@
       </section>
     </div>
   </main>
+
+  <!-- 完全記熟單字清單 Modal -->
+  <div id="masteredModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/50 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-emerald-200 dark:border-emerald-800 max-h-[85vh] flex flex-col space-y-4">
+      <div class="flex items-center justify-between border-b border-stone-100 dark:border-slate-800 pb-3 shrink-0">
+        <div>
+          <h2 class="text-lg font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-2"><i class="fa-solid fa-circle-check"></i>完全記熟的單字清單</h2>
+          <p id="masteredModalSubtitle" class="text-xs text-stone-500 mt-0.5">複習間隔達 7 天以上，共 0 字</p>
+        </div>
+        <button type="button" onclick="closeMasteredWordsModal()" class="w-8 h-8 rounded-full hover:bg-stone-100 dark:hover:bg-slate-800 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="masteredModalList" class="overflow-y-auto flex-1 space-y-2 pr-1"></div>
+    </div>
+  </div>
 
   <!-- 微故事 / 換句話說 Modal -->
   <div id="storyModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/50 backdrop-blur-sm">
@@ -1155,12 +1193,13 @@
 
     let currentAccountKey = 'guest', words = [];
     let settings = { apiKey: '', model: 'gemini-3.5-flash-lite', dailyGoal: 10, darkMode: false, fontSize: 'md', accent: 'en-US', rate: 1, autoSpeakFlip: false, blindRecall: false, backupInterval: 'words_20', lastBackupDate: null, wordsSinceBackup: 0, backupDismissedAt: 0 };
-    let stats = { score: 0, nickname: '', tier: 'Stone', streak: 0, bestStreak: 0, lastPracticeDate: null, dailyHistory: {}, weeklyHistory: {}, monthlyHistory: {}, dailyPoints: {}, goalBadges: {}, totalPractices: 0, quizCorrect: 0, quizTotal: 0, spellingCorrect: 0, spellingTotal: 0, sentenceCount: 0, maxCombo: 0, shields: 0, fiftyFifty: 1, spellingErrors: [] };
+    let stats = { score: 0, nickname: '', tier: 'Stone', streak: 0, bestStreak: 0, lastPracticeDate: null, dailyHistory: {}, weeklyHistory: {}, monthlyHistory: {}, dailyPoints: {}, goalBadges: {}, totalPractices: 0, quizCorrect: 0, quizTotal: 0, spellingCorrect: 0, spellingTotal: 0, sentenceCount: 0, maxCombo: 0, shields: 0, fiftyFifty: 1, spellingErrors: [], spellingWordStats: {} };
 
     let currentTab = 'bank', currentGroupMode = 'date', bankFilter = 'all', expandedWordIds = new Set();
     let practiceMode = 'flashcard', dictationMode = 'audio_only', cachedVoices = [];
     let pendingImportBatch = null, confirmResolver = null;
     let examSelectedIds = new Set();
+    let customRetestWords = [];
     const nowInit = new Date();
     let heatmapYear = nowInit.getFullYear(), heatmapMonth = nowInit.getMonth();
 
@@ -1222,6 +1261,7 @@
           if (cloud) {
             words = Array.isArray(cloud.words) ? cloud.words : words;
             stats = { ...stats, ...(cloud.stats || {}) };
+            if (!stats.spellingWordStats) stats.spellingWordStats = {};
             stats.tier = resolveTier({ streakDays: Math.max(stats.streak || 0, stats.bestStreak || 0), vocabCount: words.length, tier: stats.tier });
             settings = { ...settings, ...(cloud.settings || {}), apiKey: cloud.apiKey || settings.apiKey || '', model: ALLOWED_MODELS.includes(cloud.model) ? cloud.model : settings.model, dailyGoal: clampGoal(cloud.dailyGoal ?? settings.dailyGoal) };
             saveLocalAccount(currentAccountKey);
@@ -1270,13 +1310,14 @@
     function loadLocalAccount(uid) {
       words = [];
       settings = { apiKey: '', model: 'gemini-3.5-flash-lite', dailyGoal: 10, darkMode: false, fontSize: 'md', accent: 'en-US', rate: 1, autoSpeakFlip: false, blindRecall: false, backupInterval: 'words_20', lastBackupDate: null, wordsSinceBackup: 0, backupDismissedAt: 0 };
-      stats = { score: 0, nickname: '', tier: 'Stone', streak: 0, bestStreak: 0, lastPracticeDate: null, dailyHistory: {}, weeklyHistory: {}, monthlyHistory: {}, dailyPoints: {}, goalBadges: {}, totalPractices: 0, quizCorrect: 0, quizTotal: 0, spellingCorrect: 0, spellingTotal: 0, sentenceCount: 0, maxCombo: 0, shields: 0, fiftyFifty: 1, spellingErrors: [] };
+      stats = { score: 0, nickname: '', tier: 'Stone', streak: 0, bestStreak: 0, lastPracticeDate: null, dailyHistory: {}, weeklyHistory: {}, monthlyHistory: {}, dailyPoints: {}, goalBadges: {}, totalPractices: 0, quizCorrect: 0, quizTotal: 0, spellingCorrect: 0, spellingTotal: 0, sentenceCount: 0, maxCombo: 0, shields: 0, fiftyFifty: 1, spellingErrors: [], spellingWordStats: {} };
       try {
         const d = JSON.parse(localStorage.getItem(accountStorageKey(uid)) || 'null');
         if (!d) return;
         words = Array.isArray(d.words) ? d.words : [];
         settings = { ...settings, ...(d.settings || {}), apiKey: d.apiKey || '', model: ALLOWED_MODELS.includes(d.model) ? d.model : 'gemini-3.5-flash-lite', dailyGoal: clampGoal(d.dailyGoal) };
         stats = { ...stats, ...(d.stats || {}) };
+        if (!stats.spellingWordStats) stats.spellingWordStats = {};
         stats.tier = resolveTier({ streakDays: Math.max(stats.streak || 0, stats.bestStreak || 0), vocabCount: words.length, tier: stats.tier });
       } catch {}
     }
@@ -1398,6 +1439,160 @@
       if (tab === 'analytics') renderAnalytics();
       if (tab === 'leaderboard') syncLeaderboardNow(false);
       if (tab === 'exam') { initExamChecklistIfEmpty(); renderExamWordChecklist(); updateExamScorePreview(); }
+    }
+
+    /* ============================================================
+       完全記熟的單字清單 Modal
+       ============================================================ */
+    function getMasteredWords() {
+      return words.filter(w => (w.interval || 0) >= 7).sort((a, b) => (b.interval || 0) - (a.interval || 0));
+    }
+
+    function openMasteredWordsModal() {
+      const list = getMasteredWords();
+      document.getElementById('masteredModalSubtitle').textContent = `複習間隔達 7 天以上，目前共有 ${list.length} 個單字`;
+      const container = document.getElementById('masteredModalList');
+      if (!list.length) {
+        container.innerHTML = `<div class="text-center py-10 text-sm text-stone-400">目前還沒有完全記熟（間隔 ≥ 7 天）的單字，多用翻轉字卡評分「熟記了」就能累積喔！</div>`;
+      } else {
+        container.innerHTML = list.map(w => {
+          const def = (w.meanings || []).map(m => `${m.partOfSpeech || ''} ${m.definition || ''}`).join('；') || w.simpleEnglishDef || '無釋義';
+          return `<div class="p-3.5 rounded-2xl bg-stone-50 dark:bg-slate-800/60 border border-stone-200/70 dark:border-slate-700 flex items-center justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-bold text-sm sm:text-base text-stone-800 dark:text-slate-100">${escapeHtml(w.word)}</span>
+                ${w.phonetic ? `<span class="text-xs font-mono text-stone-400">${escapeHtml(w.phonetic)}</span>` : ''}
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300">間隔 ${w.interval || 0} 天</span>
+              </div>
+              <div class="text-xs text-stone-500 dark:text-slate-400 mt-0.5 truncate">${escapeHtml(def)}</div>
+            </div>
+            <button type="button" onclick="speakText('${escapeHtml(w.word).replace(/'/g, "\\'")}')" class="w-8 h-8 rounded-lg bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 text-indigo-600 hover:bg-indigo-50 shrink-0 cursor-pointer"><i class="fa-solid fa-volume-high text-xs"></i></button>
+          </div>`;
+        }).join('');
+      }
+      document.getElementById('masteredModal').classList.remove('hidden');
+    }
+
+    function closeMasteredWordsModal() {
+      document.getElementById('masteredModal').classList.add('hidden');
+    }
+
+    /* ============================================================
+       常錯單字與錯字對比（TOP 10）輔助與高亮差異函數
+       ============================================================ */
+    function buildDiffHtml(correctWord, typedWord) {
+      const c = String(correctWord || '');
+      const t = String(typedWord || '');
+      const maxLen = Math.max(c.length, t.length);
+      let cHtml = '', tHtml = '';
+      for (let i = 0; i < maxLen; i++) {
+        const cc = c[i] ?? '';
+        const tt = t[i] ?? '';
+        if (cc.toLowerCase() === tt.toLowerCase() && cc !== '') {
+          cHtml += escapeHtml(cc);
+          tHtml += escapeHtml(tt);
+        } else {
+          if (cc) cHtml += `<span class="px-0.5 rounded bg-emerald-200 dark:bg-emerald-900/80 text-emerald-900 dark:text-emerald-200 font-bold underline">${escapeHtml(cc)}</span>`;
+          if (tt) tHtml += `<span class="px-0.5 rounded bg-rose-200 dark:bg-rose-900/80 text-rose-900 dark:text-rose-200 font-bold line-through">${escapeHtml(tt)}</span>`;
+        }
+      }
+      return { correctHtml: cHtml, typedHtml: tHtml || '<span class="italic text-stone-400">（空白）</span>' };
+    }
+
+    function recordSpellingAttempt(word, typed, isCorrect) {
+      if (!word) return;
+      if (!stats.spellingWordStats) stats.spellingWordStats = {};
+      const key = String(word).trim().toLowerCase();
+      if (!stats.spellingWordStats[key]) {
+        stats.spellingWordStats[key] = { word: String(word).trim(), attempts: 0, errors: 0, wrongInputs: {} };
+      }
+      const entry = stats.spellingWordStats[key];
+      entry.word = String(word).trim();
+      entry.attempts = Number(entry.attempts || 0) + 1;
+      if (!isCorrect) {
+        entry.errors = Number(entry.errors || 0) + 1;
+        const tVal = String(typed || '').trim();
+        if (tVal) {
+          entry.wrongInputs = entry.wrongInputs || {};
+          entry.wrongInputs[tVal] = Number(entry.wrongInputs[tVal] || 0) + 1;
+        }
+        const errs = stats.spellingErrors || [];
+        errs.unshift({ word: entry.word, typed: tVal, ts: Date.now() });
+        stats.spellingErrors = errs.slice(0, 100);
+      }
+    }
+
+    function getTopSpellingErrors(limitCount = 10) {
+      const merged = {};
+      if (stats.spellingWordStats && typeof stats.spellingWordStats === 'object') {
+        Object.entries(stats.spellingWordStats).forEach(([k, v]) => {
+          merged[k] = {
+            word: v.word || k,
+            attempts: Number(v.attempts || 0),
+            errors: Number(v.errors || 0),
+            wrongInputs: { ...(v.wrongInputs || {}) }
+          };
+        });
+      }
+      // 向下相容舊資料 spellingErrors
+      if (Array.isArray(stats.spellingErrors) && stats.spellingErrors.length && Object.keys(merged).length === 0) {
+        stats.spellingErrors.forEach(e => {
+          if (!e?.word) return;
+          const k = e.word.toLowerCase();
+          if (!merged[k]) merged[k] = { word: e.word, attempts: 0, errors: 0, wrongInputs: {} };
+          merged[k].attempts += 1;
+          merged[k].errors += 1;
+          if (e.typed) merged[k].wrongInputs[e.typed] = (merged[k].wrongInputs[e.typed] || 0) + 1;
+        });
+      }
+
+      return Object.values(merged)
+        .filter(item => item.errors > 0)
+        .map(item => {
+          const attempts = Math.max(item.attempts, item.errors);
+          const errorRate = Math.round((item.errors / attempts) * 100);
+          const topWrongEntry = Object.entries(item.wrongInputs || {}).sort((a, b) => b[1] - a[1])[0];
+          const mostTyped = topWrongEntry ? topWrongEntry[0] : '';
+          return { ...item, attempts, errorRate, mostTyped };
+        })
+        .sort((a, b) => b.errors - a.errors || b.errorRate - a.errorRate)
+        .slice(0, limitCount);
+    }
+
+    function retestTopErrors() {
+      const top = getTopSpellingErrors(10);
+      if (!top.length) return showToast('目前還沒有拼錯紀錄喔！', 'info');
+      customRetestWords = top.map(x => x.word.toLowerCase());
+      document.getElementById('practiceScopeSelect').value = 'custom';
+      updateCustomRetestBanner();
+      switchTab('practice');
+      switchPracticeMode('spelling');
+      showToast(`已鎖定 TOP ${top.length} 常錯單字進行聽寫！`, 'success');
+    }
+
+    function retestSingleWord(wordText) {
+      if (!wordText) return;
+      customRetestWords = [String(wordText).toLowerCase()];
+      document.getElementById('practiceScopeSelect').value = 'custom';
+      updateCustomRetestBanner();
+      switchTab('practice');
+      switchPracticeMode('spelling');
+      showToast(`開始重測「${wordText}」`, 'info');
+    }
+
+    function clearCustomRetestScope() {
+      customRetestWords = [];
+      document.getElementById('practiceScopeSelect').value = 'all';
+      updateCustomRetestBanner();
+      switchPracticeMode(practiceMode);
+    }
+
+    function updateCustomRetestBanner() {
+      const banner = document.getElementById('customRetestBanner');
+      const scope = document.getElementById('practiceScopeSelect')?.value;
+      const show = scope === 'custom' && customRetestWords.length > 0;
+      banner.classList.toggle('hidden', !show);
+      if (show) document.getElementById('customRetestLabel').textContent = `${customRetestWords.length} 個常錯字`;
     }
 
     /* ============================================================
@@ -1602,7 +1797,7 @@
 
     function setBankFilter(f) { bankFilter = f; renderWordList(); }
     function focusDecayRescue() { document.getElementById('practiceScopeSelect').value = 'rescue'; switchTab('practice'); switchPracticeMode('flashcard'); }
-    function onPracticeScopeChange() { switchPracticeMode(practiceMode); }
+    function onPracticeScopeChange() { updateCustomRetestBanner(); switchPracticeMode(practiceMode); }
 
     function populateTagFilter() {
       const tags = new Set();
@@ -1646,7 +1841,7 @@
     }
 
     function exportData(fromReminder = false) {
-      const blob = new Blob([JSON.stringify({ version: 12, exportedAt: new Date().toISOString(), words, stats, settings: { dailyGoal: settings.dailyGoal, model: settings.model } }, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify({ version: 13, exportedAt: new Date().toISOString(), words, stats, settings: { dailyGoal: settings.dailyGoal, model: settings.model } }, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `Alibuda單字備份_${getTodayStr()}.json`; a.click(); URL.revokeObjectURL(url);
       settings.lastBackupDate = getTodayStr(); settings.wordsSinceBackup = 0; persistAll();
       if (fromReminder) showToast('已完成備份！', 'success');
@@ -1705,7 +1900,8 @@
     function closeResetAccountModal() { document.getElementById('resetAccountModal').classList.add('hidden'); }
     async function executeAccountReset() {
       if (document.getElementById('resetConfirmInput').value.trim() !== 'RESET') return showToast('請輸入 RESET', 'warning');
-      words = []; expandedWordIds.clear(); examSelectedIds.clear(); localStorage.removeItem(accountStorageKey(currentAccountKey)); saveLocalAccount(currentAccountKey);
+      words = []; expandedWordIds.clear(); examSelectedIds.clear(); customRetestWords = [];
+      localStorage.removeItem(accountStorageKey(currentAccountKey)); saveLocalAccount(currentAccountKey);
       const user = window.firebaseBridge?.currentUser;
       if (user && window.firebaseBridge?.enabled) { try { await window.firebaseBridge.saveUserBundle(user.uid, { words, stats, apiKey: '', model: settings.model, dailyGoal: 10, settings }, { replace: true }); } catch {} }
       updateAllViews(); closeResetAccountModal(); closeSettingsModal(); showToast('帳號已重置', 'success');
@@ -1856,17 +2052,6 @@
       rec.start();
     }
 
-    function recordSpellingError(word, typed) {
-      const errs = stats.spellingErrors || [];
-      const w = word.toLowerCase(), t = typed.toLowerCase();
-      let bucket = '其他字母替換';
-      if (/ie|ei/.test(w) && /ie|ei/.test(t)) bucket = 'ie / ei 混淆';
-      else if (/tion|sion/.test(w)) bucket = 'tion / sion 字尾';
-      else if (/(.)\1/.test(w)) bucket = '雙寫子音';
-      errs.unshift({ bucket, word, typed });
-      stats.spellingErrors = errs.slice(0, 60);
-    }
-
     function markWrongWord(wordId) {
       const w = words.find(x => x.id === wordId);
       if (w) { w.wrongCount = (w.wrongCount || 0) + 1; w.nextReview = Date.now(); }
@@ -1880,6 +2065,7 @@
         if (scope === 'rescue') return getDecayStatus(w).urgent;
         if (scope === 'wrong') return (w.wrongCount || 0) > 0;
         if (scope === 'boss') return Boolean(w.isBoss);
+        if (scope === 'custom') return customRetestWords.includes((w.word || '').toLowerCase());
         return true;
       });
     }
@@ -1905,7 +2091,7 @@
 
     function updateStatsUI() {
       const total = words.length, wrong = words.filter(w => (w.wrongCount || 0) > 0).length, boss = words.filter(w => w.isBoss).length;
-      const decay = words.filter(w => getDecayStatus(w).urgent).length, mastered = words.filter(w => (w.interval || 0) >= 7).length;
+      const decay = words.filter(w => getDecayStatus(w).urgent).length, mastered = getMasteredWords().length;
       const done = stats.dailyHistory[getTodayStr()] || 0, goal = settings.dailyGoal || 10;
       document.getElementById('statTotal').textContent = total;
       document.getElementById('statWrong').textContent = wrong;
@@ -2040,6 +2226,7 @@
     }
 
     function initPracticeView() {
+      updateCustomRetestBanner();
       const empty = getPracticePool().length === 0;
       document.getElementById('practiceEmpty').classList.toggle('hidden', !empty);
       ['flashcardArea', 'quizArea', 'spellingArea', 'clozeArea', 'anagramArea', 'matchingArea', 'bossraidArea', 'speedrunArea', 'sentenceArea'].forEach(id => { if (empty) document.getElementById(id).classList.add('hidden'); });
@@ -2121,7 +2308,8 @@
 
     function setDictationMode(m) { dictationMode = m; document.querySelectorAll('.dict-mode-btn').forEach(b => b.className = `dict-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${b.dataset.dictMode === m ? 'bg-indigo-600 text-white' : 'bg-stone-100 dark:bg-slate-800'}`); nextSpellingQuestion(); }
     function nextSpellingQuestion() {
-      const pool = getPracticePool(); spellingAnswered = false; spellingHintShown = false;
+      const pool = getPracticePool(); if (!pool.length) return;
+      spellingAnswered = false; spellingHintShown = false;
       currentSpellingWord = pool[Math.floor(Math.random() * pool.length)];
       document.getElementById('spellingInput').value = ''; document.getElementById('spellingFeedback').classList.add('hidden'); document.getElementById('spellingSpeechResult').textContent = '';
       if (dictationMode === 'audio_only') { document.getElementById('spellingPromptLabel').textContent = '純聽力'; document.getElementById('spellingMeaningHint').textContent = '🎧'; speakText(currentSpellingWord.word); }
@@ -2134,11 +2322,25 @@
       const val = document.getElementById('spellingInput').value.trim(); if (!val) return;
       spellingAnswered = true; spellingSessionTotal++;
       const ok = dictationMode === 'en_to_zh' ? (currentSpellingWord.meanings || []).some(m => (m.definition || '').includes(val)) : val.toLowerCase() === currentSpellingWord.word.toLowerCase();
-      if (ok) { spellingSessionCorrect++; currentSpellingWord.wrongCount = 0; } else { markWrongWord(currentSpellingWord.id); if (dictationMode !== 'en_to_zh') recordSpellingError(currentSpellingWord.word, val); }
+      if (dictationMode !== 'en_to_zh') recordSpellingAttempt(currentSpellingWord.word, val, ok);
+      if (ok) { spellingSessionCorrect++; currentSpellingWord.wrongCount = 0; } else { markWrongWord(currentSpellingWord.id); }
       recordPracticeToday('spelling', ok); document.getElementById('spellingScoreText').textContent = `答對 ${spellingSessionCorrect} / ${spellingSessionTotal}`;
       const fb = document.getElementById('spellingFeedback'); fb.classList.remove('hidden');
       fb.className = `p-4 rounded-2xl border ${ok ? 'bg-emerald-50 text-emerald-900' : 'bg-rose-50 text-rose-900'}`;
-      fb.innerHTML = `<div class="flex justify-between items-center"><strong>${ok ? '正確！' : `答案：${escapeHtml(currentSpellingWord.word)}`}</strong><button onclick="nextSpellingQuestion()" class="px-3 py-1 rounded-xl bg-white text-xs cursor-pointer">下一題</button></div>`;
+      if (ok) {
+        fb.innerHTML = `<div class="flex justify-between items-center"><strong>正確！${escapeHtml(currentSpellingWord.word)}</strong><button onclick="nextSpellingQuestion()" class="px-3 py-1 rounded-xl bg-white text-xs cursor-pointer">下一題</button></div>`;
+      } else if (dictationMode !== 'en_to_zh') {
+        const diff = buildDiffHtml(currentSpellingWord.word, val);
+        fb.innerHTML = `<div class="flex justify-between items-start gap-2">
+          <div class="space-y-1 text-xs sm:text-sm font-mono">
+            <div>你打成：${diff.typedHtml}</div>
+            <div>正確拼：${diff.correctHtml}</div>
+          </div>
+          <button onclick="nextSpellingQuestion()" class="px-3 py-1 rounded-xl bg-white text-xs font-sans shrink-0 cursor-pointer">下一題</button>
+        </div>`;
+      } else {
+        fb.innerHTML = `<div class="flex justify-between items-center"><strong>答案：${escapeHtml(currentSpellingWord.meanings?.[0]?.definition || '')}</strong><button onclick="nextSpellingQuestion()" class="px-3 py-1 rounded-xl bg-white text-xs cursor-pointer">下一題</button></div>`;
+      }
     }
 
     function nextClozeQuestion() {
@@ -2155,11 +2357,17 @@
       const val = document.getElementById('clozeInput').value.trim(); if (!val) return;
       clozeAnswered = true; clozeSessionTotal++;
       const ok = val.toLowerCase() === currentClozeItem.w.word.toLowerCase();
-      if (ok) { clozeSessionCorrect++; currentClozeItem.w.wrongCount = 0; } else { markWrongWord(currentClozeItem.w.id); recordSpellingError(currentClozeItem.w.word, val); }
+      recordSpellingAttempt(currentClozeItem.w.word, val, ok);
+      if (ok) { clozeSessionCorrect++; currentClozeItem.w.wrongCount = 0; } else { markWrongWord(currentClozeItem.w.id); }
       recordPracticeToday('cloze', ok); document.getElementById('clozeScoreText').textContent = `答對 ${clozeSessionCorrect} / ${clozeSessionTotal}`;
       const fb = document.getElementById('clozeFeedback'); fb.classList.remove('hidden');
       fb.className = `p-4 rounded-2xl border ${ok ? 'bg-emerald-50 text-emerald-900' : 'bg-rose-50 text-rose-900'}`;
-      fb.innerHTML = `<div class="flex justify-between items-center"><strong>${ok ? '正確！' : `答案：${escapeHtml(currentClozeItem.w.word)}`}</strong><button onclick="nextClozeQuestion()" class="px-3 py-1 rounded-xl bg-white text-xs cursor-pointer">下一題</button></div>`;
+      if (ok) {
+        fb.innerHTML = `<div class="flex justify-between items-center"><strong>正確！</strong><button onclick="nextClozeQuestion()" class="px-3 py-1 rounded-xl bg-white text-xs cursor-pointer">下一題</button></div>`;
+      } else {
+        const diff = buildDiffHtml(currentClozeItem.w.word, val);
+        fb.innerHTML = `<div class="flex justify-between items-start gap-2"><div class="space-y-1 text-xs sm:text-sm font-mono"><div>你打成：${diff.typedHtml}</div><div>正確拼：${diff.correctHtml}</div></div><button onclick="nextClozeQuestion()" class="px-3 py-1 rounded-xl bg-white text-xs font-sans shrink-0 cursor-pointer">下一題</button></div>`;
+      }
     }
 
     function nextAnagramQuestion() {
@@ -2179,7 +2387,9 @@
     function checkAnagramAnswer() {
       if (!currentAnagramWord) return;
       const ans = anagramPicked.map(x => x.ch).join(''), ok = ans.toLowerCase() === currentAnagramWord.word.toLowerCase();
-      anagramTotal++; if (ok) anagramCorrect++; else markWrongWord(currentAnagramWord.id);
+      anagramTotal++;
+      recordSpellingAttempt(currentAnagramWord.word, ans, ok);
+      if (ok) anagramCorrect++; else markWrongWord(currentAnagramWord.id);
       recordPracticeToday('anagram', ok); document.getElementById('anagramScoreText').textContent = `${anagramCorrect} / ${anagramTotal}`;
       const fb = document.getElementById('anagramFeedback'); fb.classList.remove('hidden');
       fb.className = `p-3 rounded-2xl text-sm text-center font-semibold ${ok ? 'bg-emerald-50 text-emerald-800' : 'bg-rose-50 text-rose-800'}`;
@@ -2367,11 +2577,12 @@
     let analyticsCharts = {};
     function renderChartInstance(key, id, cfg) { const c = document.getElementById(id); if (!c || typeof Chart === 'undefined') return; if (analyticsCharts[key]) analyticsCharts[key].destroy(); analyticsCharts[key] = new Chart(c.getContext('2d'), cfg); }
     function renderAnalytics() {
-      const total = words.length, mastered = words.filter(w => (w.interval || 0) >= 7).length;
+      const total = words.length, mastered = getMasteredWords().length;
       document.getElementById('anTotalScore').textContent = stats.score || 0;
       document.getElementById('anCompositeSub').textContent = `綜合 ${calcCompositeScore(stats.score || 0, stats.streak || 0)}`;
       document.getElementById('anBestStreak').textContent = `${stats.bestStreak || stats.streak || 0} 天`;
       document.getElementById('anCurrentStreakSub').textContent = `目前連續 ${stats.streak || 0} 天`;
+      document.getElementById('anMasteredCount').textContent = mastered;
       document.getElementById('anMasteryRate').textContent = `${total ? Math.round((mastered / total) * 100) : 0}%`;
       document.getElementById('anMasterySub').textContent = `${mastered} / ${total}`;
       document.getElementById('anQuizRate').textContent = stats.quizTotal ? `${Math.round((stats.quizCorrect / stats.quizTotal) * 100)}%` : '--';
@@ -2381,24 +2592,47 @@
       document.getElementById('shopShieldCount').textContent = stats.shields || 0;
       document.getElementById('shop5050Count').textContent = stats.fiftyFifty || 0;
 
-      const buckets = ['ie / ei 混淆', 'tion / sion 字尾', '雙寫子音', '其他字母替換'];
-      document.getElementById('spellingWeaknessBox').innerHTML = buckets.map(b => `<div class="p-3 rounded-xl bg-rose-50/60 dark:bg-rose-950/30 border border-rose-200/70"><div class="font-bold">${b}</div><div class="text-rose-600 font-semibold mt-0.5">${(stats.spellingErrors || []).filter(e => e.bucket === b).length} 次錯誤</div></div>`).join('');
+      // 渲染方案 A：常錯單字與錯字對比 TOP 10
+      const topErrs = getTopSpellingErrors(10);
+      const box = document.getElementById('spellingWeaknessBox');
+      if (!topErrs.length) {
+        box.innerHTML = `<div class="p-6 text-center rounded-xl bg-stone-50 dark:bg-slate-800/50 text-stone-400">目前還沒有拼錯紀錄，去「每日練習 → 聽寫 / 填空」測驗後，這裡會自動列出你最常拼錯的 TOP 10 單字與差異對比！</div>`;
+      } else {
+        box.innerHTML = topErrs.map((item, idx) => {
+          const diff = buildDiffHtml(item.word, item.mostTyped);
+          return `<div class="p-3.5 rounded-2xl bg-rose-50/50 dark:bg-rose-950/25 border border-rose-200/80 dark:border-rose-900/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-start sm:items-center gap-3 min-w-0 flex-1">
+              <span class="w-6 h-6 rounded-full bg-rose-600 text-white font-bold flex items-center justify-center shrink-0 text-[11px]">${idx + 1}</span>
+              <div class="min-w-0 flex-1 space-y-1">
+                <div class="flex flex-wrap items-center gap-2 font-mono text-sm">
+                  <span class="font-bold text-stone-800 dark:text-slate-100">${diff.correctHtml}</span>
+                  <span class="text-stone-400 font-sans text-xs">錯打成</span>
+                  <span class="text-rose-700 dark:text-rose-300">${diff.typedHtml}</span>
+                </div>
+                <div class="text-[11px] text-stone-500 dark:text-slate-400 flex flex-wrap gap-3">
+                  <span>拼錯 <strong class="text-rose-600 dark:text-rose-400">${item.errors}</strong> 次 / 共測 ${item.attempts} 次</span>
+                  <span>錯誤機率 <strong class="text-rose-600 dark:text-rose-400">${item.errorRate}%</strong></span>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="speakText('${escapeHtml(item.word).replace(/'/g, "\\'")}')" class="w-8 h-8 rounded-lg bg-white dark:bg-slate-800 border border-stone-200 dark:border-slate-700 text-indigo-600 hover:bg-indigo-50 cursor-pointer" title="聽發音"><i class="fa-solid fa-volume-high text-xs"></i></button>
+              <button type="button" onclick="retestSingleWord('${escapeHtml(item.word).replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold cursor-pointer">重測</button>
+            </div>
+          </div>`;
+        }).join('');
+      }
 
-      const days7 = Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - (6 - i)); const k = formatDateKey(d.getFullYear(), d.getMonth(), d.getDate()); return { label: `${d.getMonth() + 1}/${d.getDate()}`, count: stats.dailyHistory[k] || 0 }; });
-      renderChartInstance('weeklyBar', 'anWeeklyBarCanvas', { type: 'bar', data: { labels: days7.map(d => d.label), datasets: [{ label: '每日練習', data: days7.map(d => d.count), backgroundColor: '#6366f1', borderRadius: 8 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } } });
-
-      const days14 = Array.from({ length: 14 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - (13 - i)); const k = formatDateKey(d.getFullYear(), d.getMonth(), d.getDate()); return { label: `${d.getMonth() + 1}/${d.getDate()}`, count: Number(stats.dailyHistory[k] || 0) }; });
-      let run = 0; const cum = days14.map(d => (run += d.count));
-      document.getElementById('anTrendSummary').textContent = `近 14 天累計 ${run} 次`;
-      renderChartInstance('progressLine', 'anProgressLineCanvas', { type: 'line', data: { labels: days14.map(d => d.label), datasets: [{ label: '累計練習', data: cum, borderColor: '#10b981', fill: true, backgroundColor: 'rgba(16,185,129,0.15)' }] }, options: { responsive: true, maintainAspectRatio: false } });
-
-      const twCounts = TW_LEVEL_ORDER.map(l => words.filter(w => (w.twLevel || '未分級') === l).length);
-      const geptCounts = GEPT_LEVEL_ORDER.map(l => words.filter(w => (w.geptLevel || '未分級') === l).length);
-      const colors = ['#6366f1', '#10b981', '#f59e0b', '#0ea5e9', '#94a3b8'];
-      renderChartInstance('twPie', 'anTwPieCanvas', { type: 'pie', data: { labels: TW_LEVEL_ORDER, datasets: [{ data: twCounts, backgroundColor: colors }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } } });
-      renderChartInstance('geptPie', 'anGeptPieCanvas', { type: 'pie', data: { labels: GEPT_LEVEL_ORDER, datasets: [{ data: geptCounts, backgroundColor: colors }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } } });
+      const bLabels = [], bData = [], lLabels = [], lData = []; let cum = 0;
+      for (let i = 13; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); const key = formatDateKey(d.getFullYear(), d.getMonth(), d.getDate()), val = Number(stats.dailyHistory?.[key] || 0); cum += val; lLabels.push(`${d.getMonth() + 1}/${d.getDate()}`); lData.push(cum); if (i < 7) { bLabels.push(`${d.getMonth() + 1}/${d.getDate()}`); bData.push(val); } }
+      renderChartInstance('weeklyBar', 'anWeeklyBarCanvas', { type: 'bar', data: { labels: bLabels, datasets: [{ label: '每日練習次數', data: bData, backgroundColor: '#6366f1', borderRadius: 8 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } } });
+      renderChartInstance('progressLine', 'anProgressLineCanvas', { type: 'line', data: { labels: lLabels, datasets: [{ label: '近14天累計練習', data: lData, borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.12)', fill: true, tension: 0.35 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } } });
+      const twCounts = TW_LEVEL_ORDER.map(lv => words.filter(w => (w.twLevel || '未分級') === lv).length), geptCounts = GEPT_LEVEL_ORDER.map(lv => words.filter(w => (w.geptLevel || '未分級') === lv).length);
+      renderChartInstance('twPie', 'anTwPieCanvas', { type: 'doughnut', data: { labels: TW_LEVEL_ORDER, datasets: [{ data: twCounts, backgroundColor: ['#10b981', '#0ea5e9', '#6366f1', '#8b5cf6', '#94a3b8'] }] }, options: { responsive: true, maintainAspectRatio: false } });
+      renderChartInstance('geptPie', 'anGeptPieCanvas', { type: 'doughnut', data: { labels: GEPT_LEVEL_ORDER, datasets: [{ data: geptCounts, backgroundColor: ['#10b981', '#f59e0b', '#f43f5e', '#8b5cf6', '#94a3b8'] }] }, options: { responsive: true, maintainAspectRatio: false } });
+      document.getElementById('anTwLevelChart').innerHTML = TW_LEVEL_ORDER.map((lv, i) => `<div class="flex justify-between text-xs"><span>${lv}</span><strong>${twCounts[i]} 字</strong></div>`).join('');
+      document.getElementById('anGeptLevelChart').innerHTML = GEPT_LEVEL_ORDER.map((lv, i) => `<div class="flex justify-between text-xs"><span>${lv}</span><strong>${geptCounts[i]} 字</strong></div>`).join('');
     }
   </script>
 </body>
 </html>
-```[cite: 1]
