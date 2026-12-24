@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#4f46e5" />
-  <title>Alibuda School 英文單字救星 </title>
+  <title>Alibuda School 英文單字救星</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -706,6 +706,25 @@
           </div>
           <span id="lbSourceBadge" class="text-stone-400"></span>
         </div>
+        <details class="rounded-xl bg-stone-50 dark:bg-slate-800/60 border border-stone-200/70 dark:border-slate-700 p-3 text-xs text-stone-600 dark:text-slate-300">
+          <summary class="cursor-pointer font-semibold text-indigo-600 dark:text-indigo-400">看不到別的帳號？點此查看 Firebase 檢查清單與 Firestore Rules 範本</summary>
+          <div class="mt-2 space-y-1.5 leading-relaxed">
+            <div>1. 請透過 <strong>HTTP / HTTPS 網址</strong>開啟（不可用 <code>file://</code>），並在 Firebase Console → Authentication → Settings → <strong>Authorized domains</strong> 加入網域。</div>
+            <div>2. 每個帳號都需用各自的 Google 帳號登入並開啟過排行榜，才會寫入 <code>leaderboard/{uid}</code>。</div>
+            <pre class="p-2.5 rounded-lg bg-slate-900 text-slate-100 overflow-x-auto text-[11px]">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /leaderboard/{userId} {
+      allow read: if true;
+      allow write: if request.auth != null &amp;&amp; request.auth.uid == userId;
+    }
+    match /users/{userId}/{document=**} {
+      allow read, write: if request.auth != null &amp;&amp; request.auth.uid == userId;
+    }
+  }
+}</pre>
+          </div>
+        </details>
 
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-sm">
@@ -1209,8 +1228,27 @@
 
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
-    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
-    import { getFirestore, doc, getDoc, setDoc, collection, getDocs, query, orderBy, limit } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
+      signOut,
+      onAuthStateChanged
+    } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      deleteDoc,
+      collection,
+      getDocs,
+      query,
+      orderBy,
+      limit
+    } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
 
     const firebaseConfig = {
       apiKey: "AIzaSyCjjwKhiNMAempxt4rUNfRaccPDO7aBWV8",
@@ -1223,51 +1261,140 @@
     };
 
     const isFirebaseConfigured = Boolean(firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith('YOUR_'));
+    const isFileProtocol = window.location.protocol === 'file:';
     let auth = null, db = null;
     const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+
+    function formatFirebaseError(err) {
+      const code = err?.code || '';
+      if (code === 'auth/unauthorized-domain') return '網域未授權（請至 Firebase Console → Authorized domains 加入目前網域）';
+      if (code === 'auth/popup-blocked') return '瀏覽器封鎖彈窗，已改用重新導向登入';
+      if (code === 'auth/operation-not-allowed') return 'Firebase 尚未啟用 Google 登入';
+      if (code === 'permission-denied') return 'Firestore 權限不足（請檢查 Security Rules）';
+      return code || err?.message || '未知錯誤';
+    }
 
     window.firebaseBridge = {
-      enabled: isFirebaseConfigured,
+      enabled: isFirebaseConfigured && !isFileProtocol,
+      configured: isFirebaseConfigured,
+      isFileProtocol,
       currentUser: null,
+      lastError: '',
       async signInGoogle() {
-        if (!isFirebaseConfigured || !auth) return window.showToast('Firebase 尚未初始化', 'warning');
-        try { await signInWithPopup(auth, provider); } catch (e) { window.showToast(`Google 登入失敗：${e.message}`, 'error'); }
+        if (!isFirebaseConfigured || !auth) {
+          window.showToast('Firebase 尚未初始化', 'warning');
+          return;
+        }
+        if (isFileProtocol) {
+          window.showToast('目前以 file:// 開啟，Google 登入受限；請改用本機伺服器或 HTTPS 網址', 'warning');
+          return;
+        }
+        try {
+          await signInWithPopup(auth, provider);
+          window.showToast('Google 登入成功！', 'success');
+        } catch (e) {
+          const code = e?.code || '';
+          if (code === 'auth/popup-blocked' || code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+            try {
+              window.showToast('改以重新導向登入 Google...', 'info');
+              await signInWithRedirect(auth, provider);
+              return;
+            } catch (err2) {
+              const msg2 = formatFirebaseError(err2);
+              this.lastError = msg2;
+              window.showToast(`Google 登入失敗：${msg2}`, 'error');
+            }
+          } else {
+            const msg = formatFirebaseError(e);
+            this.lastError = msg;
+            window.showToast(`Google 登入失敗：${msg}`, 'error');
+          }
+        }
       },
-      async signOutGoogle() { if (auth) await signOut(auth); },
+      async signOutGoogle() {
+        if (!auth) return;
+        try {
+          await signOut(auth);
+          window.showToast('已登出 Google 帳號', 'info');
+        } catch (e) {
+          window.showToast(`登出失敗：${formatFirebaseError(e)}`, 'error');
+        }
+      },
       async loadUserBundle(uid) {
-        if (!isFirebaseConfigured || !db || !uid) return null;
+        if (!this.enabled || !db || !uid) return null;
         const snap = await getDoc(doc(db, 'users', uid, 'vocabData', 'main'));
         return snap.exists() ? snap.data() : null;
       },
       async saveUserBundle(uid, bundle, options = {}) {
-        if (!isFirebaseConfigured || !db || !uid) return;
+        if (!this.enabled || !db || !uid) return;
         const payload = { ...bundle, updatedAt: Date.now() };
         const ref = doc(db, 'users', uid, 'vocabData', 'main');
         await setDoc(ref, payload, options.replace ? {} : { merge: true });
       },
       async upsertLeaderboardEntry(entry) {
-        if (!isFirebaseConfigured || !db || !entry?.id) return;
-        try { await setDoc(doc(db, 'leaderboard', entry.id), { ...entry, updatedAt: Date.now() }, { merge: true }); } catch {}
+        if (!this.enabled || !db || !entry?.id) return { ok: false, error: '未連線' };
+        try {
+          const clean = {
+            id: String(entry.id),
+            nickname: String(entry.nickname || '學員').slice(0, 20),
+            tier: String(entry.tier || 'Stone'),
+            vocabCount: Number(entry.vocabCount || 0),
+            score: Number(entry.score || 0),
+            weekScore: Number(entry.weekScore || 0),
+            monthScore: Number(entry.monthScore || 0),
+            streak: Number(entry.streak || 0),
+            totalPractices: Number(entry.totalPractices || 0),
+            updatedAt: Date.now()
+          };
+          await setDoc(doc(db, 'leaderboard', clean.id), clean, { merge: true });
+          this.lastError = '';
+          return { ok: true };
+        } catch (e) {
+          const msg = formatFirebaseError(e);
+          this.lastError = msg;
+          return { ok: false, error: msg };
+        }
       },
       async fetchLeaderboardEntries() {
-        if (!isFirebaseConfigured || !db) return [];
-        const q = query(collection(db, 'leaderboard'), orderBy('score', 'desc'), limit(150));
-        const snap = await getDocs(q);
-        return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        if (!this.enabled || !db) return [];
+        try {
+          const q = query(collection(db, 'leaderboard'), orderBy('score', 'desc'), limit(200));
+          const snap = await getDocs(q);
+          this.lastError = '';
+          return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        } catch (e) {
+          // Fallback: if composite index or missing score field causes orderBy failure, fetch raw collection
+          try {
+            const snap = await getDocs(collection(db, 'leaderboard'));
+            this.lastError = '';
+            return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          } catch (e2) {
+            const msg = formatFirebaseError(e2);
+            this.lastError = msg;
+            throw new Error(msg);
+          }
+        }
       },
       async deleteLeaderboardEntry(id) {
-        if (!isFirebaseConfigured || !db || !id) return;
+        if (!this.enabled || !db || !id) return;
         try {
-          const { deleteDoc } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');
           await deleteDoc(doc(db, 'leaderboard', id));
-        } catch {}
+        } catch (e) {
+          this.lastError = formatFirebaseError(e);
+        }
       }
     };
 
-    if (isFirebaseConfigured) {
+    if (isFirebaseConfigured && !isFileProtocol) {
       const app = initializeApp(firebaseConfig);
       auth = getAuth(app);
       db = getFirestore(app);
+      getRedirectResult(auth).catch((e) => {
+        const msg = formatFirebaseError(e);
+        window.firebaseBridge.lastError = msg;
+        if (e?.code) window.showToast(`登入回傳錯誤：${msg}`, 'error');
+      });
       onAuthStateChanged(auth, async (user) => {
         window.firebaseBridge.currentUser = user;
         await window.onAccountChanged(user);
@@ -1438,6 +1565,7 @@
 
     function updateAuthUI(user) {
       const label = document.getElementById('authBtnLabel'), syncText = document.getElementById('syncStatusText'), bannerText = document.getElementById('accountBannerText'), modalBtn = document.getElementById('modalAuthActionBtn');
+      const isFile = window.location.protocol === 'file:';
       if (user) {
         label.textContent = user.displayName || user.email || 'Google 帳號';
         syncText.textContent = `已連動：${user.email || user.displayName}`;
@@ -1445,8 +1573,8 @@
         if (modalBtn) { modalBtn.textContent = '登出'; modalBtn.onclick = () => window.firebaseBridge.signOutGoogle(); }
       } else {
         label.textContent = 'Google 登入';
-        syncText.textContent = '本機模式（登入 Google 可跨裝置連動）';
-        bannerText.textContent = '目前為本機模式';
+        syncText.textContent = isFile ? 'file:// 模式（請改用網址開啟以啟用 Google 登入）' : '本機模式（登入 Google 可跨裝置連動與看線上榜）';
+        bannerText.textContent = isFile ? '目前以 file:// 開啟，Firebase Auth 受限' : '目前為本機模式';
         if (modalBtn) { modalBtn.textContent = 'Google 登入'; modalBtn.onclick = () => window.firebaseBridge.signInGoogle(); }
       }
     }
@@ -1475,7 +1603,16 @@
       if (!user || !window.firebaseBridge?.enabled) return;
       try { const safeSettings = { ...settings, apiKey: '' }; await window.firebaseBridge.saveUserBundle(user.uid, { words, stats, model: settings.model, dailyGoal: settings.dailyGoal, settings: safeSettings }); } catch {}
     }
-    function persistAll() { saveLocalAccount(); syncToCloud(); syncLeaderboardEntry(); updateAllViews(); }
+    function persistAll() {
+      saveLocalAccount();
+      syncToCloud();
+      syncLeaderboardEntry().then((res) => {
+        if (window.firebaseBridge?.currentUser && res && res.ok === false) {
+          showToast(`排行榜同步失敗：${res.error}`, 'warning');
+        }
+      });
+      updateAllViews();
+    }
 
     function updateAllViews() {
       document.getElementById('apiKeyDot').className = settings.apiKey ? 'w-2 h-2 rounded-full bg-emerald-500' : 'w-2 h-2 rounded-full bg-stone-400';
@@ -2802,7 +2939,8 @@
         streak, totalPractices: Number(stats.totalPractices || 0)
       };
       localStorage.setItem('alibuda_lb_local_entry', JSON.stringify(entry));
-      if (user && window.firebaseBridge?.enabled) await window.firebaseBridge.upsertLeaderboardEntry(entry);
+      if (user && window.firebaseBridge?.enabled) return await window.firebaseBridge.upsertLeaderboardEntry(entry);
+      return { ok: true, localOnly: true };
     }
 
     let lastLeaderboardError = '';
@@ -2814,7 +2952,21 @@
     async function syncLeaderboardNow(showMsg = false) {
       document.getElementById('leaderboardNicknameInput').value = getDefaultNickname();
       lastLeaderboardError = '';
-      await syncLeaderboardEntry();
+      const user = window.firebaseBridge?.currentUser;
+      let writeResult = { ok: true };
+      if (user && window.firebaseBridge?.enabled) {
+        const vocabCount = words.length, streak = Number(stats.streak || 0);
+        stats.tier = resolveTier({ streakDays: Math.max(streak, stats.bestStreak || 0), vocabCount, tier: stats.tier });
+        const entry = {
+          id: user.uid, nickname: getDefaultNickname(), tier: stats.tier, vocabCount,
+          score: Number(stats.score || 0), weekScore: Number(stats.weeklyHistory?.[getWeekKey()] || 0), monthScore: Number(stats.monthlyHistory?.[getMonthKey()] || 0),
+          streak, totalPractices: Number(stats.totalPractices || 0)
+        };
+        localStorage.setItem('alibuda_lb_local_entry', JSON.stringify(entry));
+        writeResult = await window.firebaseBridge.upsertLeaderboardEntry(entry);
+      } else {
+        await syncLeaderboardEntry();
+      }
       if (window.firebaseBridge?.enabled) {
         try {
           cachedRemoteLeaderboard = await window.firebaseBridge.fetchLeaderboardEntries();
@@ -2823,7 +2975,11 @@
         }
       }
       renderLeaderboard();
-      if (showMsg) showToast(lastLeaderboardError ? `雲端讀取受限（${lastLeaderboardError}），已顯示本機榜` : '排行榜已更新', lastLeaderboardError ? 'warning' : 'info');
+      if (showMsg) {
+        if (lastLeaderboardError) showToast(`雲端讀取受限（${lastLeaderboardError}），已顯示本機榜`, 'warning');
+        else if (user && !writeResult.ok) showToast(`上榜寫入失敗（${writeResult.error}）`, 'warning');
+        else showToast(user ? '已同步線上排行榜' : '已更新本機排行榜（登入 Google 可同步其他帳號）', 'info');
+      }
     }
 
     function renderLeaderboard() {
@@ -2852,9 +3008,17 @@
       if (myTierEl) { myTierEl.className = `tier-badge tier-${myTierObj.key}`; myTierEl.textContent = `${myTierObj.zh} · ${myTierObj.key}`; }
       document.getElementById('lbMyScore').textContent = `${stats.score || 0}（綜合 ${calcCompositeScore(stats.score || 0, myStreak)}）`;
       document.getElementById('lbMyStreak').textContent = myStreak; document.getElementById('lbMyVocab').textContent = myVocab;
-      document.getElementById('lbSourceBadge').textContent = lastLeaderboardError
-        ? `雲端讀取失敗（${lastLeaderboardError}，請檢查 Firestore 規則）`
-        : (user ? `已連線雲端（${cachedRemoteLeaderboard.length} 筆）` : '本機模式：僅含自己（登入 Google 才讀寫雲端排行榜）');
+      const isFile = window.location.protocol === 'file:';
+      const remoteCount = cachedRemoteLeaderboard.length;
+      document.getElementById('lbSourceBadge').textContent = isFile
+        ? '目前為 file:// 開啟：停用雲端同步（請改用 HTTP/HTTPS 網址）'
+        : lastLeaderboardError
+          ? `雲端讀取失敗（${lastLeaderboardError}，請檢查 Firestore Rules）`
+          : user
+            ? `已連線雲端：共 ${remoteCount} 位帳號`
+            : remoteCount > 0
+              ? `公開榜已載入 ${remoteCount} 位帳號（登入 Google 才可寫入自己的成績）`
+              : '尚未登入 Google（若已有其他帳號資料，請確認 Firestore 允許公開讀取）';
       document.getElementById('leaderboardTableBody').innerHTML = rows.map((r, i) => `
         <tr class="${r.id === myId ? 'bg-indigo-50/60 dark:bg-indigo-950/30 font-semibold' : ''}">
           <td class="py-3 px-3">${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '#' + (i + 1)}</td>
