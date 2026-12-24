@@ -1265,7 +1265,7 @@
   </script>
 
   <script>
-    const ALLOWED_MODELS = ['gemini-3.5-flash-lite', 'gemini-2.5-flash', 'gemini-3.8-flash', 'gemini-2.5-flash-lite'];
+    const ALLOWED_MODELS = ['gemini-3.5-flash-lite', 'gemini-2.5-flash', 'gemini-3.8-flash'];
     const TW_LEVEL_ORDER = ['國小', '國中', '高中', '大學進階', '未分級'];
     const GEPT_LEVEL_ORDER = ['GEPT 初級', 'GEPT 中級', 'GEPT 中高級', 'GEPT 高級', '未分級'];
     const MEANING_PALETTE = [
@@ -1399,7 +1399,12 @@
       document.documentElement.classList.toggle('dark', Boolean(settings.darkMode));
       document.getElementById('darkModeIcon').className = settings.darkMode ? 'fa-solid fa-sun text-sm text-amber-400' : 'fa-solid fa-moon text-sm';
       ['sm', 'md', 'lg'].forEach(sz => document.documentElement.classList.toggle(`font-${sz}`, settings.fontSize === sz));
-      document.querySelectorAll('.font-size-btn').forEach(b => b.classList.toggle('bg-white', b.dataset.font === settings.fontSize));
+      document.querySelectorAll('.font-size-btn').forEach(b => {
+        const active = b.dataset.font === settings.fontSize;
+        b.classList.toggle('bg-white', active);
+        b.classList.toggle('dark:bg-slate-700', active);
+        b.classList.toggle('shadow-sm', active);
+      });
       document.getElementById('speechAccentSelect').value = settings.accent || 'en-US';
       document.getElementById('speechRateSelect').value = String(settings.rate || 1);
       document.getElementById('autoSpeakFlipCheckbox').checked = Boolean(settings.autoSpeakFlip);
@@ -1424,12 +1429,12 @@
         label.textContent = user.displayName || user.email || 'Google 帳號';
         syncText.textContent = `已連動：${user.email || user.displayName}`;
         bannerText.textContent = `已登入 ${user.email || user.displayName}`;
-        modalBtn.textContent = '登出'; modalBtn.onclick = () => window.firebaseBridge.signOutGoogle();
+        if (modalBtn) { modalBtn.textContent = '登出'; modalBtn.onclick = () => window.firebaseBridge.signOutGoogle(); }
       } else {
         label.textContent = 'Google 登入';
         syncText.textContent = '本機模式（登入 Google 可跨裝置連動）';
         bannerText.textContent = '目前為本機模式';
-        modalBtn.textContent = 'Google 登入'; modalBtn.onclick = () => window.firebaseBridge.signInGoogle();
+        if (modalBtn) { modalBtn.textContent = 'Google 登入'; modalBtn.onclick = () => window.firebaseBridge.signInGoogle(); }
       }
     }
 
@@ -1455,7 +1460,7 @@
     async function syncToCloud() {
       const user = window.firebaseBridge?.currentUser;
       if (!user || !window.firebaseBridge?.enabled) return;
-      try { await window.firebaseBridge.saveUserBundle(user.uid, { words, stats, apiKey: settings.apiKey, model: settings.model, dailyGoal: settings.dailyGoal, settings }); } catch {}
+      try { const safeSettings = { ...settings, apiKey: '' }; await window.firebaseBridge.saveUserBundle(user.uid, { words, stats, model: settings.model, dailyGoal: settings.dailyGoal, settings: safeSettings }); } catch {}
     }
     function persistAll() { saveLocalAccount(); syncToCloud(); syncLeaderboardEntry(); updateAllViews(); }
 
@@ -1553,6 +1558,12 @@
         else if (action === 'delete') { e.stopPropagation(); deleteWord(id); }
       });
 
+      document.addEventListener('click', (e) => {
+        const spBtn = e.target.closest('[data-speak-word]');
+        if (spBtn) { speakText(spBtn.dataset.speakWord); return; }
+        const rtBtn = e.target.closest('[data-retest-word]');
+        if (rtBtn) { retestSingleWord(rtBtn.dataset.retestWord); return; }
+      });
       document.addEventListener('keydown', (e) => {
         if (currentTab !== 'practice' || practiceMode !== 'flashcard' || !currentFcWord) return;
         if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
@@ -1607,7 +1618,7 @@
               </div>
               <div class="text-xs text-stone-500 dark:text-slate-400 mt-0.5 truncate">${escapeHtml(def)}</div>
             </div>
-            <button type="button" onclick="speakText('${escapeHtml(w.word).replace(/'/g, "\\'")}')" class="w-8 h-8 rounded-lg bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 text-indigo-600 hover:bg-indigo-50 shrink-0 cursor-pointer"><i class="fa-solid fa-volume-high text-xs"></i></button>
+            <button type="button" data-speak-word="${escapeHtml(w.word)}" class="w-8 h-8 rounded-lg bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 text-indigo-600 hover:bg-indigo-50 shrink-0 cursor-pointer"><i class="fa-solid fa-volume-high text-xs"></i></button>
           </div>`;
         }).join('');
       }
@@ -1624,20 +1635,27 @@
     function buildDiffHtml(correctWord, typedWord) {
       const c = String(correctWord || '');
       const t = String(typedWord || '');
-      const maxLen = Math.max(c.length, t.length);
-      let cHtml = '', tHtml = '';
-      for (let i = 0; i < maxLen; i++) {
-        const cc = c[i] ?? '';
-        const tt = t[i] ?? '';
-        if (cc.toLowerCase() === tt.toLowerCase() && cc !== '') {
-          cHtml += escapeHtml(cc);
-          tHtml += escapeHtml(tt);
-        } else {
-          if (cc) cHtml += `<span class="px-0.5 rounded bg-emerald-200 dark:bg-emerald-900/80 text-emerald-900 dark:text-emerald-200 font-bold underline">${escapeHtml(cc)}</span>`;
-          if (tt) tHtml += `<span class="px-0.5 rounded bg-rose-200 dark:bg-rose-900/80 text-rose-900 dark:text-rose-200 font-bold line-through">${escapeHtml(tt)}</span>`;
+      if (!t) return { correctHtml: escapeHtml(c), typedHtml: '<span class="italic text-stone-400">（空白）</span>' };
+      const m = c.length, n = t.length;
+      const dp = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
+      for (let i = m - 1; i >= 0; i--) {
+        for (let j = n - 1; j >= 0; j--) {
+          dp[i][j] = c[i].toLowerCase() === t[j].toLowerCase() ? 1 + dp[i + 1][j + 1] : Math.max(dp[i + 1][j], dp[i][j + 1]);
         }
       }
-      return { correctHtml: cHtml, typedHtml: tHtml || '<span class="italic text-stone-400">（空白）</span>' };
+      let i = 0, j = 0, cHtml = '', tHtml = '';
+      while (i < m && j < n) {
+        if (c[i].toLowerCase() === t[j].toLowerCase()) {
+          cHtml += escapeHtml(c[i]); tHtml += escapeHtml(t[j]); i++; j++;
+        } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+          cHtml += `<span class="px-0.5 rounded bg-emerald-200 dark:bg-emerald-900/80 text-emerald-900 dark:text-emerald-200 font-bold underline">${escapeHtml(c[i])}</span>`; i++;
+        } else {
+          tHtml += `<span class="px-0.5 rounded bg-rose-200 dark:bg-rose-900/80 text-rose-900 dark:text-rose-200 font-bold line-through">${escapeHtml(t[j])}</span>`; j++;
+        }
+      }
+      while (i < m) { cHtml += `<span class="px-0.5 rounded bg-emerald-200 dark:bg-emerald-900/80 text-emerald-900 dark:text-emerald-200 font-bold underline">${escapeHtml(c[i])}</span>`; i++; }
+      while (j < n) { tHtml += `<span class="px-0.5 rounded bg-rose-200 dark:bg-rose-900/80 text-rose-900 dark:text-rose-200 font-bold line-through">${escapeHtml(t[j])}</span>`; j++; }
+      return { correctHtml: cHtml, typedHtml: tHtml };
     }
 
     function recordSpellingAttempt(word, typed, isCorrect) {
@@ -2550,7 +2568,7 @@
     }
 
     function nextClozeQuestion() {
-      const pool = getPracticePool(); clozeAnswered = false;
+      const pool = getPracticePool(); if (!pool.length) return; clozeAnswered = false;
       const w = pool[Math.floor(Math.random() * pool.length)], m = (w.meanings || []).find(x => x.exampleEn);
       const esc = String(w.word || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       currentClozeItem = { w, sent: m && esc ? m.exampleEn.replace(new RegExp(esc, 'gi'), '_____') : `Use "${w.word}": _____`, tr: m?.exampleZh || '' };
@@ -2577,7 +2595,7 @@
     }
 
     function nextAnagramQuestion() {
-      const pool = getPracticePool(); currentAnagramWord = pool[Math.floor(Math.random() * pool.length)]; anagramPicked = [];
+      const pool = getPracticePool(); if (!pool.length) return; currentAnagramWord = pool[Math.floor(Math.random() * pool.length)]; anagramPicked = [];
       document.getElementById('anagramHint').textContent = currentAnagramWord.meanings?.[0]?.definition || currentAnagramWord.simpleEnglishDef || '拼出單字';
       document.getElementById('anagramFeedback').classList.add('hidden');
       const chars = currentAnagramWord.word.split('').map((ch, i) => ({ ch, i })).sort(() => Math.random() - 0.5);
@@ -2625,7 +2643,7 @@
       } else setTimeout(() => { prev.classList.remove('ring-2', 'ring-indigo-500', 'bg-indigo-50'); btn.classList.remove('ring-2', 'ring-indigo-500', 'bg-indigo-50'); }, 350);
     }
 
-    function initBossRaid() { const pool = words.filter(w => w.isBoss); bossWord = (pool.length ? pool : words)[Math.floor(Math.random() * (pool.length ? pool.length : words.length))]; bossHp = 100; playerHp = 3; document.getElementById('bossTargetLabel').textContent = `目標：${bossWord.word}`; document.getElementById('bossRaidStatus').textContent = ''; nextBossQuestion(); }
+    function initBossRaid() { if (!words.length) return; const pool = words.filter(w => w.isBoss); bossWord = (pool.length ? pool : words)[Math.floor(Math.random() * (pool.length ? pool.length : words.length))]; bossHp = 100; playerHp = 3; document.getElementById('bossTargetLabel').textContent = `目標：${bossWord.word}`; document.getElementById('bossRaidStatus').textContent = ''; nextBossQuestion(); }
     function nextBossQuestion() {
       updateBossBars();
       if (bossHp <= 0) { document.getElementById('bossRaidStatus').textContent = '🎉 魔王已被討伐！獲得 +40 分！'; adjustScore(40, 'practice', '討伐大魔王'); persistAll(); return; }
@@ -2671,6 +2689,7 @@
     }
 
     function pickSentenceTarget() {
+      if (!words.length) { currentSentenceWord = null; return; }
       currentSentenceWord = words[Math.floor(Math.random() * words.length)];
       document.getElementById('sentenceTargetWord').textContent = currentSentenceWord.word;
       document.getElementById('sentenceMeanings').innerHTML = (currentSentenceWord.meanings || []).map((m, i) => `<span class="px-2 py-0.5 rounded text-xs ${getMeaningColor(i).pill}">${escapeHtml(m.partOfSpeech)} ${escapeHtml(m.definition)}</span>`).join('');
@@ -3187,8 +3206,8 @@
               </div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" onclick="speakText('${escapeHtml(item.word).replace(/'/g, "\\'")}')" class="w-8 h-8 rounded-lg bg-white dark:bg-slate-800 border border-stone-200 dark:border-slate-700 text-indigo-600 hover:bg-indigo-50 cursor-pointer" title="聽發音"><i class="fa-solid fa-volume-high text-xs"></i></button>
-              <button type="button" onclick="retestSingleWord('${escapeHtml(item.word).replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold cursor-pointer">重測</button>
+              <button type="button" data-speak-word="${escapeHtml(item.word)}" class="w-8 h-8 rounded-lg bg-white dark:bg-slate-800 border border-stone-200 dark:border-slate-700 text-indigo-600 hover:bg-indigo-50 cursor-pointer" title="聽發音"><i class="fa-solid fa-volume-high text-xs"></i></button>
+              <button type="button" data-retest-word="${escapeHtml(item.word)}" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold cursor-pointer">重測</button>
             </div>
           </div>`;
         }).join('');
