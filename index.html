@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#4f46e5" />
-  <title>Alibuda School 英文單字救星 v14（假熟記偵測＋熟記熱力條＋週報＋雙面字卡＋聽力考卷）</title>
+  <title>Alibuda School 英文單字救星 </title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -667,7 +667,13 @@
             <h2 class="text-lg font-bold flex items-center gap-2"><i class="fa-solid fa-trophy text-amber-500"></i><span>線上學習排行榜（8 級制）</span></h2>
             <p class="text-xs text-stone-500 dark:text-slate-400 mt-0.5">任一條件達標即可升等・等級只升不降・達標後連續天數不歸零；登入 Google 自動同步。</p>
           </div>
-          <button type="button" onclick="syncLeaderboardNow(true)" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer"><i class="fa-solid fa-rotate mr-1"></i>重新整理</button>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="flex items-center gap-1.5 text-xs text-stone-600 dark:text-slate-300 cursor-pointer bg-stone-100 dark:bg-slate-800 px-3 py-2 rounded-xl">
+              <input id="showDemoPeersCheckbox" type="checkbox" onchange="renderLeaderboard()" />
+              <span>顯示範例班級同學（離線參考）</span>
+            </label>
+            <button type="button" onclick="syncLeaderboardNow(true)" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer"><i class="fa-solid fa-rotate mr-1"></i>重新整理</button>
+          </div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3 p-4 rounded-2xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/60">
@@ -1248,6 +1254,13 @@
         const q = query(collection(db, 'leaderboard'), orderBy('score', 'desc'), limit(150));
         const snap = await getDocs(q);
         return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      },
+      async deleteLeaderboardEntry(id) {
+        if (!isFirebaseConfigured || !db || !id) return;
+        try {
+          const { deleteDoc } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');
+          await deleteDoc(doc(db, 'leaderboard', id));
+        } catch {}
       }
     };
 
@@ -2059,11 +2072,49 @@
     function closeResetAccountModal() { document.getElementById('resetAccountModal').classList.add('hidden'); }
     async function executeAccountReset() {
       if (document.getElementById('resetConfirmInput').value.trim() !== 'RESET') return showToast('請輸入 RESET', 'warning');
-      words = []; expandedWordIds.clear(); examSelectedIds.clear(); customRetestWords = [];
-      localStorage.removeItem(accountStorageKey(currentAccountKey)); saveLocalAccount(currentAccountKey);
+      const keptModel = ALLOWED_MODELS.includes(settings.model) ? settings.model : 'gemini-3.5-flash-lite';
+      const keptApiKey = settings.apiKey || '';
+      const keptDark = Boolean(settings.darkMode);
+      const keptFont = settings.fontSize || 'md';
+      words = [];
+      expandedWordIds.clear();
+      examSelectedIds.clear();
+      customRetestWords = [];
+      quizCorrectCount = 0; quizTotalCount = 0; quizCombo = 0; quizUsed5050 = false;
+      spellingSessionCorrect = 0; spellingSessionTotal = 0;
+      clozeSessionCorrect = 0; clozeSessionTotal = 0;
+      anagramCorrect = 0; anagramTotal = 0;
+      settings = {
+        apiKey: keptApiKey, model: keptModel, dailyGoal: 10, darkMode: keptDark, fontSize: keptFont,
+        accent: 'en-US', rate: 1, autoSpeakFlip: false, blindRecall: false,
+        backupInterval: 'words_20', lastBackupDate: null, wordsSinceBackup: 0, backupDismissedAt: 0
+      };
+      stats = {
+        score: 0, nickname: '', tier: 'Stone', streak: 0, bestStreak: 0, lastPracticeDate: null,
+        dailyHistory: {}, weeklyHistory: {}, monthlyHistory: {}, dailyPoints: {}, goalBadges: {},
+        totalPractices: 0, quizCorrect: 0, quizTotal: 0, spellingCorrect: 0, spellingTotal: 0,
+        sentenceCount: 0, maxCombo: 0, shields: 0, fiftyFifty: 1, spellingErrors: [], spellingWordStats: {}
+      };
+      localStorage.removeItem(accountStorageKey(currentAccountKey));
+      localStorage.removeItem('alibuda_lb_local_entry');
+      saveLocalAccount(currentAccountKey);
       const user = window.firebaseBridge?.currentUser;
-      if (user && window.firebaseBridge?.enabled) { try { await window.firebaseBridge.saveUserBundle(user.uid, { words, stats, apiKey: '', model: settings.model, dailyGoal: 10, settings }, { replace: true }); } catch {} }
-      updateAllViews(); closeResetAccountModal(); closeSettingsModal(); showToast('帳號已重置', 'success');
+      const lbId = user ? user.uid : 'guest_local';
+      if (user && window.firebaseBridge?.enabled) {
+        try {
+          await window.firebaseBridge.saveUserBundle(user.uid, { words, stats, apiKey: '', model: settings.model, dailyGoal: 10, settings }, { replace: true });
+          await window.firebaseBridge.upsertLeaderboardEntry({
+            id: lbId, nickname: user.displayName || user.email || '學員', tier: 'Stone',
+            vocabCount: 0, score: 0, weekScore: 0, monthScore: 0, streak: 0, totalPractices: 0
+          });
+        } catch {}
+      }
+      cachedRemoteLeaderboard = cachedRemoteLeaderboard.filter(r => r.id !== lbId);
+      applyAppearancePrefs();
+      updateAllViews();
+      closeResetAccountModal();
+      closeSettingsModal();
+      showToast('帳號已完整重置（分數與連續天數已歸 0）', 'success');
     }
     async function openClearConfirm() { if (!(await askConfirm('清空單字？', '將清空目前帳號的單字庫。'))) return; words = []; examSelectedIds.clear(); persistAll(); closeSettingsModal(); }
 
@@ -2754,18 +2805,34 @@
       if (user && window.firebaseBridge?.enabled) await window.firebaseBridge.upsertLeaderboardEntry(entry);
     }
 
+    let lastLeaderboardError = '';
+    const DEMO_PEERS = [
+      { id: 'demo_amy', nickname: 'Amy (範例)', tier: 'Gold', vocabCount: 320, score: 1480, weekScore: 260, monthScore: 890, streak: 32, totalPractices: 410, isDemo: true },
+      { id: 'demo_leo', nickname: 'Leo (範例)', tier: 'Silver', vocabCount: 185, score: 920, weekScore: 190, monthScore: 610, streak: 21, totalPractices: 255, isDemo: true },
+      { id: 'demo_mia', nickname: 'Mia (範例)', tier: 'Bronze', vocabCount: 112, score: 540, weekScore: 130, monthScore: 340, streak: 9, totalPractices: 140, isDemo: true }
+    ];
     async function syncLeaderboardNow(showMsg = false) {
       document.getElementById('leaderboardNicknameInput').value = getDefaultNickname();
+      lastLeaderboardError = '';
       await syncLeaderboardEntry();
-      if (window.firebaseBridge?.enabled) { try { cachedRemoteLeaderboard = await window.firebaseBridge.fetchLeaderboardEntries(); } catch {} }
+      if (window.firebaseBridge?.enabled) {
+        try {
+          cachedRemoteLeaderboard = await window.firebaseBridge.fetchLeaderboardEntries();
+        } catch (err) {
+          lastLeaderboardError = err?.code || err?.message || '讀取失敗';
+        }
+      }
       renderLeaderboard();
-      if (showMsg) showToast('排行榜已更新', 'info');
+      if (showMsg) showToast(lastLeaderboardError ? `雲端讀取受限（${lastLeaderboardError}），已顯示本機榜` : '排行榜已更新', lastLeaderboardError ? 'warning' : 'info');
     }
 
     function renderLeaderboard() {
       const user = window.firebaseBridge?.currentUser, myId = user ? user.uid : 'guest_local', myVocab = words.length, myStreak = Number(stats.streak || 0);
       stats.tier = resolveTier({ streakDays: Math.max(myStreak, stats.bestStreak || 0), vocabCount: myVocab, tier: stats.tier });
       const map = new Map();
+      if (document.getElementById('showDemoPeersCheckbox')?.checked) {
+        DEMO_PEERS.forEach(p => map.set(p.id, { ...p }));
+      }
       cachedRemoteLeaderboard.forEach(item => {
         if (!item?.id) return;
         const vocabCount = Number(item.vocabCount ?? 0), streak = Number(item.streak ?? item.streakDays ?? 0);
@@ -2785,7 +2852,9 @@
       if (myTierEl) { myTierEl.className = `tier-badge tier-${myTierObj.key}`; myTierEl.textContent = `${myTierObj.zh} · ${myTierObj.key}`; }
       document.getElementById('lbMyScore').textContent = `${stats.score || 0}（綜合 ${calcCompositeScore(stats.score || 0, myStreak)}）`;
       document.getElementById('lbMyStreak').textContent = myStreak; document.getElementById('lbMyVocab').textContent = myVocab;
-      document.getElementById('lbSourceBadge').textContent = user ? '已連線雲端（前150筆）' : '本機模式（登入 Google 可跨裝置互通）';
+      document.getElementById('lbSourceBadge').textContent = lastLeaderboardError
+        ? `雲端讀取失敗（${lastLeaderboardError}，請檢查 Firestore 規則）`
+        : (user ? `已連線雲端（${cachedRemoteLeaderboard.length} 筆）` : '本機模式：僅含自己（登入 Google 才讀寫雲端排行榜）');
       document.getElementById('leaderboardTableBody').innerHTML = rows.map((r, i) => `
         <tr class="${r.id === myId ? 'bg-indigo-50/60 dark:bg-indigo-950/30 font-semibold' : ''}">
           <td class="py-3 px-3">${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '#' + (i + 1)}</td>
