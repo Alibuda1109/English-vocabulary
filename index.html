@@ -46,7 +46,7 @@
     }
     .flashcard-inner.is-flipped { transform: rotateY(180deg); }
     .flashcard-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-    .flashcard-back { transform: rotateY(180deg); height: 460px; max-height: 460px; }
+    .flashcard-back { transform: rotateY(180deg); max-height: 460px; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
     .animate-fade-in { animation: fadeIn 0.28s ease-out forwards; }
 
@@ -145,8 +145,12 @@
         <div class="text-xl sm:text-2xl font-bold text-rose-600"><span id="statWrong">0</span> <span class="text-xs font-normal text-stone-400">/ <span id="statDecay">0</span>急</span></div>
       </div>
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 sm:p-4 border border-stone-200/70 dark:border-slate-800 shadow-sm cursor-pointer hover:border-emerald-300 transition" onclick="openMasteredWordsModal()" title="點擊查看完全記熟的單字">
-        <div class="flex items-center justify-between text-stone-500 dark:text-slate-400 text-xs font-medium mb-1"><span>已熟記 / 低信心</span><i class="fa-solid fa-circle-check text-emerald-500"></i></div>
-        <div class="text-xl sm:text-2xl font-bold text-emerald-600"><span id="statMastered">0</span></div>
+        <div class="flex items-center justify-between text-stone-500 dark:text-slate-400 text-xs font-medium mb-1"><span>已熟記 / 不熟悉</span><i class="fa-solid fa-circle-check text-emerald-500"></i></div>
+        <div class="text-xl sm:text-2xl font-bold flex items-baseline gap-1.5">
+          <span class="text-emerald-600" id="statMastered">0</span>
+          <span class="text-xs font-normal text-stone-400">/</span>
+          <span class="text-amber-600 text-base sm:text-lg" id="statUnfamiliar">0</span>
+        </div>
       </div>
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 sm:p-4 border border-stone-200/70 dark:border-slate-800 shadow-sm cursor-pointer hover:border-amber-300 transition" onclick="setBankFilter('boss'); switchTab('bank');" title="點擊篩選大魔王單字">
         <div class="flex items-center justify-between text-stone-500 dark:text-slate-400 text-xs font-medium mb-1"><span>大魔王星號</span><i class="fa-solid fa-skull-crossbones text-amber-500"></i></div>
@@ -276,6 +280,8 @@
           <button id="filterAllBtn" onclick="setBankFilter('all')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-800 text-white cursor-pointer">全部</button>
           <button id="filterDecayBtn" onclick="setBankFilter('decay')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-orange-50 text-orange-800 border border-orange-200 cursor-pointer"><i class="fa-solid fa-clock-rotate-left mr-1"></i>快忘記搶救（48h）</button>
           <button id="filterWrongBtn" onclick="setBankFilter('wrong')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 cursor-pointer"><i class="fa-solid fa-xmark mr-1"></i>自動錯題本</button>
+          <button id="filterMasteredBtn" onclick="setBankFilter('mastered')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-pointer"><i class="fa-solid fa-circle-check mr-1"></i>已熟記</button>
+          <button id="filterUnfamiliarBtn" onclick="setBankFilter('unfamiliar')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 cursor-pointer"><i class="fa-solid fa-circle-exclamation mr-1"></i>不熟悉</button>
           <button id="filterBossBtn" onclick="setBankFilter('boss')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 cursor-pointer"><i class="fa-solid fa-star mr-1"></i>大魔王星號</button>
           <button onclick="focusDecayRescue()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white cursor-pointer"><i class="fa-solid fa-bolt mr-1"></i>考前 10 分鐘搶救</button>
           <select id="tagFilterSelect" onchange="renderWordList()" class="px-3 py-1.5 rounded-xl text-xs border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900">
@@ -714,12 +720,36 @@
             <pre class="p-2.5 rounded-lg bg-slate-900 text-slate-100 overflow-x-auto text-[11px]">rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isOwner(userId) {
+      return isSignedIn() &amp;&amp; request.auth.uid == userId;
+    }
+
     match /leaderboard/{userId} {
       allow read: if true;
-      allow write: if request.auth != null &amp;&amp; request.auth.uid == userId;
+      allow create, update: if isOwner(userId)
+        &amp;&amp; request.resource.data.keys().hasAll(['id', 'nickname', 'tier', 'vocabCount', 'score', 'streak'])
+        &amp;&amp; request.resource.data.id == userId
+        &amp;&amp; request.resource.data.nickname is string
+        &amp;&amp; request.resource.data.nickname.size() &lt;= 20
+        &amp;&amp; request.resource.data.tier in ['Stone', 'Bronze', 'Silver', 'Gold', 'Diamond', 'Mythic', 'Legend', 'Master']
+        &amp;&amp; request.resource.data.score is number
+        &amp;&amp; request.resource.data.score &gt;= 0
+        &amp;&amp; request.resource.data.vocabCount is number
+        &amp;&amp; request.resource.data.vocabCount &gt;= 0
+        &amp;&amp; request.resource.data.streak is number
+        &amp;&amp; request.resource.data.streak &gt;= 0;
+      allow delete: if isOwner(userId);
     }
-    match /users/{userId}/{document=**} {
-      allow read, write: if request.auth != null &amp;&amp; request.auth.uid == userId;
+
+    match /users/{userId}/vocabData/main {
+      allow read, write: if isOwner(userId);
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }</pre>
@@ -977,6 +1007,7 @@ service cloud.firestore {
               <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
               <option value="gemini-2.5-flash">gemini-2.5-flash</option>
               <option value="gemini-3.8-flash">gemini-3.8-flash</option>
+              <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
             </select>
           </div>
           <div>
@@ -1404,7 +1435,7 @@ service cloud.firestore {
   </script>
 
   <script>
-    const ALLOWED_MODELS = ['gemini-3.5-flash-lite', 'gemini-2.5-flash', 'gemini-3.8-flash'];
+    const ALLOWED_MODELS = ['gemini-3.5-flash-lite', 'gemini-2.5-flash', 'gemini-3.8-flash', 'gemini-2.5-flash-lite'];
     const TW_LEVEL_ORDER = ['國小', '國中', '高中', '大學進階', '未分級'];
     const GEPT_LEVEL_ORDER = ['GEPT 初級', 'GEPT 中級', 'GEPT 中高級', 'GEPT 高級', '未分級'];
     const MEANING_PALETTE = [
@@ -1606,14 +1637,15 @@ service cloud.firestore {
       if (!user || !window.firebaseBridge?.enabled) return;
       try { const safeSettings = { ...settings, apiKey: '' }; await window.firebaseBridge.saveUserBundle(user.uid, { words, stats, model: settings.model, dailyGoal: settings.dailyGoal, settings: safeSettings }); } catch {}
     }
-    async function persistAll() {
+    function persistAll() {
       saveLocalAccount();
+      syncToCloud();
+      syncLeaderboardEntry().then((res) => {
+        if (window.firebaseBridge?.currentUser && res && res.ok === false) {
+          showToast(`排行榜同步失敗：${res.error}`, 'warning');
+        }
+      });
       updateAllViews();
-      await syncToCloud();
-      const res = await syncLeaderboardEntry();
-      if (window.firebaseBridge?.currentUser && res && res.ok === false) {
-        showToast(`排行榜同步失敗：${res.error}`, 'warning');
-      }
     }
 
     function updateAllViews() {
@@ -1698,11 +1730,6 @@ service cloud.firestore {
       }));
       document.querySelectorAll('.practice-mode-btn').forEach(btn => btn.addEventListener('click', () => switchPracticeMode(btn.dataset.mode)));
       document.querySelectorAll('.dict-mode-btn').forEach(btn => btn.addEventListener('click', () => setDictationMode(btn.dataset.dictMode)));
-      document.getElementById('examWordChecklist').addEventListener('change', (e) => {
-        const cb = e.target.closest('.exam-word-checkbox');
-        if (!cb) return;
-        toggleExamWord(cb.dataset.examId, cb.checked);
-      });
       document.getElementById('wordListContainer').addEventListener('click', (e) => {
         const btn = e.target.closest('[data-action]');
         if (!btn) return;
@@ -1754,7 +1781,10 @@ service cloud.firestore {
        完全記熟的單字清單 Modal
        ============================================================ */
     function getMasteredWords() {
-      return words.filter(w => (w.interval || 0) >= 7 && !w.isBoss).sort((a, b) => (b.interval || 0) - (a.interval || 0));
+      return words.filter(w => (w.interval || 0) >= 7 && !w.isBoss && !w.lowConfidence).sort((a, b) => (b.interval || 0) - (a.interval || 0));
+    }
+    function getUnfamiliarWords() {
+      return words.filter(w => w.lowConfidence || w.isBoss || (w.wrongCount || 0) > 0 || (w.interval || 0) < 7);
     }
 
     function openMasteredWordsModal() {
@@ -1947,7 +1977,7 @@ service cloud.firestore {
         const checked = examSelectedIds.has(w.id) ? 'checked' : '';
         const def = w.meanings?.[0]?.definition || '';
         return `<label class="flex items-start gap-2 p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-stone-200/70 dark:border-slate-700 cursor-pointer text-xs">
-          <input type="checkbox" ${checked} data-exam-id="${escapeHtml(w.id)}" class="mt-0.5 exam-word-checkbox" />
+          <input type="checkbox" ${checked} onchange="toggleExamWord('${escapeHtml(w.id)}', this.checked)" class="mt-0.5" />
           <div class="min-w-0 flex-1">
             <div class="font-bold truncate">${escapeHtml(w.word)}</div>
             <div class="text-stone-400 truncate">${escapeHtml(def)}</div>
@@ -2062,7 +2092,7 @@ service cloud.firestore {
             } else if (clozeMode === 'meaning') {
               prompt = `【${m0.definition || ''}】 ________________`;
             } else {
-              prompt = m0.exampleEn && esc ? m0.exampleEn.replace(new RegExp(`\\b${esc}\\b`, 'gi'), '________') : `________ (${m0.definition || ''})`;
+              prompt = m0.exampleEn && esc ? m0.exampleEn.replace(new RegExp(esc, 'gi'), '________') : `________ (${m0.definition || ''})`;
             }
             const zh = showHints && m0.exampleZh ? `<div style="color:#64748b;font-size:0.9em">譯：${escapeHtml(m0.exampleZh)}</div>` : '';
             return `<li style="margin-bottom:10px">${escapeHtml(prompt)}${zh}</li>`;
@@ -2157,7 +2187,7 @@ service cloud.firestore {
     }
 
     function exportData(fromReminder = false) {
-      const blob = new Blob([JSON.stringify({ version: 15, exportedAt: new Date().toISOString(), words, stats, settings: { dailyGoal: settings.dailyGoal, model: settings.model } }, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify({ version: 14, exportedAt: new Date().toISOString(), words, stats, settings: { dailyGoal: settings.dailyGoal, model: settings.model } }, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `Alibuda單字備份_${getTodayStr()}.json`; a.click(); URL.revokeObjectURL(url);
       settings.lastBackupDate = getTodayStr(); settings.wordsSinceBackup = 0; persistAll();
       if (fromReminder) showToast('已完成備份！', 'success');
@@ -2419,7 +2449,6 @@ service cloud.firestore {
       const target = mode === 'fc' ? currentFcWord?.word : currentSpellingWord?.word;
       const outEl = document.getElementById(mode === 'fc' ? 'fcSpeechResult' : 'spellingSpeechResult');
       if (!SR || !target) return showToast('此瀏覽器不支援麥克風辨識', 'warning');
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       const rec = new SR(); rec.lang = settings.accent || 'en-US';
       outEl.textContent = '聆聽中...';
       rec.onresult = (ev) => {
@@ -2470,13 +2499,14 @@ service cloud.firestore {
 
     function updateStatsUI() {
       const total = words.length, wrong = words.filter(w => (w.wrongCount || 0) > 0).length, boss = words.filter(w => w.isBoss).length;
-      const decay = words.filter(w => getDecayStatus(w).urgent).length, mastered = getMasteredWords().length;
-      const done = Number(stats.dailyHistory?.[getTodayStr()] || 0), goal = settings.dailyGoal || 10;
+      const decay = words.filter(w => getDecayStatus(w).urgent).length, mastered = getMasteredWords().length, unfamiliar = getUnfamiliarWords().length;
+      const done = stats.dailyHistory[getTodayStr()] || 0, goal = settings.dailyGoal || 10;
       document.getElementById('statTotal').textContent = total;
       document.getElementById('statWrong').textContent = wrong;
       document.getElementById('statDecay').textContent = decay;
       document.getElementById('statBoss').textContent = boss;
       document.getElementById('statMastered').textContent = mastered;
+      const unEl = document.getElementById('statUnfamiliar'); if (unEl) unEl.textContent = unfamiliar;
       document.getElementById('statTodayDone').textContent = done;
       document.getElementById('statDailyGoal').textContent = goal;
       document.getElementById('todayProgressBar').style.width = `${Math.min(100, Math.round((done / goal) * 100))}%`;
@@ -2498,6 +2528,8 @@ service cloud.firestore {
         if (bankFilter === 'decay' && !getDecayStatus(w).urgent) return false;
         if (bankFilter === 'wrong' && !(w.wrongCount > 0)) return false;
         if (bankFilter === 'boss' && !w.isBoss) return false;
+        if (bankFilter === 'mastered' && !((w.interval || 0) >= 7 && !w.isBoss && !w.lowConfidence)) return false;
+        if (bankFilter === 'unfamiliar' && ((w.interval || 0) >= 7 && !w.isBoss && !w.lowConfidence)) return false;
         if (tagSel && !(w.tags || []).includes(tagSel)) return false;
         if (!q) return true;
         return w.word.toLowerCase().includes(q) || (w.synonyms || []).join(',').toLowerCase().includes(q) || (w.meanings || []).some(m => (m.definition || '').toLowerCase().includes(q));
@@ -2942,9 +2974,8 @@ service cloud.firestore {
     async function syncLeaderboardEntry() {
       const user = window.firebaseBridge?.currentUser, vocabCount = words.length, streak = Number(stats.streak || 0);
       stats.tier = resolveTier({ streakDays: Math.max(streak, stats.bestStreak || 0), vocabCount, tier: stats.tier });
-      const nick = (stats.nickname || '').trim() || user?.displayName || (user?.email ? user.email.split('@')[0] : '本機學員');
       const entry = {
-        id: user ? user.uid : 'guest_local', nickname: nick.slice(0, 20), tier: stats.tier, vocabCount,
+        id: user ? user.uid : 'guest_local', nickname: getDefaultNickname(), tier: stats.tier, vocabCount,
         score: Number(stats.score || 0), weekScore: Number(stats.weeklyHistory?.[getWeekKey()] || 0), monthScore: Number(stats.monthlyHistory?.[getMonthKey()] || 0),
         streak, totalPractices: Number(stats.totalPractices || 0)
       };
@@ -3375,16 +3406,12 @@ service cloud.firestore {
           u.rate = settings.rate || 1;
           const pick = (cachedVoices.length ? cachedVoices : window.speechSynthesis.getVoices()).find(v => (v.lang || '').toLowerCase().startsWith('en'));
           if (pick) u.voice = pick;
-          let advanced = false;
           const next = () => {
-            if (advanced || audioExamStopFlag || runToken !== startAudioExam._token) return;
-            advanced = true;
-            clearTimeout(safetyTimer);
+            if (audioExamStopFlag || runToken !== startAudioExam._token) return;
             rep++;
             if (rep >= repeatCount) { rep = 0; idx++; }
             audioExamTimer = setTimeout(step, intervalSec * 1000);
           };
-          const safetyTimer = setTimeout(next, Math.max(3500, w.word.length * 350 + 2000));
           u.onend = next;
           u.onerror = next;
           window.speechSynthesis.speak(u);
