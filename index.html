@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#4f46e5" />
-  <title>Alibuda School 英文單字救星</title>
+  <title>Alibuda School 英文單字救星 v14（假熟記偵測＋熟記熱力條＋週報＋雙面字卡＋聽力考卷）</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -145,7 +145,7 @@
         <div class="text-xl sm:text-2xl font-bold text-rose-600"><span id="statWrong">0</span> <span class="text-xs font-normal text-stone-400">/ <span id="statDecay">0</span>急</span></div>
       </div>
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 sm:p-4 border border-stone-200/70 dark:border-slate-800 shadow-sm cursor-pointer hover:border-emerald-300 transition" onclick="openMasteredWordsModal()" title="點擊查看完全記熟的單字">
-        <div class="flex items-center justify-between text-stone-500 dark:text-slate-400 text-xs font-medium mb-1"><span>已熟記單字</span><i class="fa-solid fa-circle-check text-emerald-500"></i></div>
+        <div class="flex items-center justify-between text-stone-500 dark:text-slate-400 text-xs font-medium mb-1"><span>已熟記 / 低信心</span><i class="fa-solid fa-circle-check text-emerald-500"></i></div>
         <div class="text-xl sm:text-2xl font-bold text-emerald-600"><span id="statMastered">0</span></div>
       </div>
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 sm:p-4 border border-stone-200/70 dark:border-slate-800 shadow-sm cursor-pointer hover:border-amber-300 transition" onclick="setBankFilter('boss'); switchTab('bank');" title="點擊篩選大魔王單字">
@@ -1405,7 +1405,7 @@ service cloud.firestore {
   </script>
 
   <script>
-    const ALLOWED_MODELS = ['gemini-3.5-flash-lite', 'gemini-2.5-flash', 'gemini-3.8-flash'];
+    const ALLOWED_MODELS = ['gemini-3.5-flash-lite', 'gemini-2.5-flash', 'gemini-3.8-flash', 'gemini-2.5-flash-lite'];
     const TW_LEVEL_ORDER = ['國小', '國中', '高中', '大學進階', '未分級'];
     const GEPT_LEVEL_ORDER = ['GEPT 初級', 'GEPT 中級', 'GEPT 中高級', 'GEPT 高級', '未分級'];
     const MEANING_PALETTE = [
@@ -1475,9 +1475,13 @@ service cloud.firestore {
     const getTodayStr = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
     const getMonthKey = () => getTodayStr().slice(0, 7);
     const getWeekKey = () => {
-      const d = new Date(), first = new Date(d.getFullYear(), 0, 1);
-      const wk = Math.ceil((((d - first) / 86400000) + first.getDay() + 1) / 7);
-      return `${d.getFullYear()}-W${String(wk).padStart(2, '0')}`;
+      const d = new Date();
+      const target = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+      const dayNr = (target.getUTCDay() + 6) % 7;
+      target.setUTCDate(target.getUTCDate() - dayNr + 3);
+      const firstThursday = new Date(Date.UTC(target.getUTCFullYear(), 0, 4));
+      const wk = 1 + Math.round(((target - firstThursday) / 86400000 - 3 + ((firstThursday.getUTCDay() + 6) % 7)) / 7);
+      return `${target.getUTCFullYear()}-W${String(wk).padStart(2, '0')}`;
     };
     const escapeHtml = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -2582,7 +2586,8 @@ service cloud.firestore {
     function recordPracticeToday(type, isCorrect = null, customScore = null, bucket = 'practice') {
       const today = getTodayStr();
       if (stats.lastPracticeDate !== today) {
-        const diffDays = stats.lastPracticeDate ? Math.round((new Date(today) - new Date(stats.lastPracticeDate)) / 86400000) : 0;
+        const toUtcDay = (s) => { const [y, m, d] = String(s).split('-').map(Number); return Date.UTC(y, (m || 1) - 1, d || 1); };
+        const diffDays = stats.lastPracticeDate ? Math.round((toUtcDay(today) - toUtcDay(stats.lastPracticeDate)) / 86400000) : 0;
         const alreadyQualified = (TIER_INDEX[stats.tier] ?? 0) > 0 || (stats.streak || 0) >= 7;
         if (diffDays === 1) stats.streak = (stats.streak || 0) + 1;
         else if (diffDays > 1 && (stats.shields || 0) > 0) { stats.shields -= 1; showToast('🛡️ 凍結盾發動，保住連續天數！', 'info'); }
@@ -3306,24 +3311,24 @@ service cloud.firestore {
           const chunk = pool.slice(i, i + perPage);
           while (chunk.length < perPage) chunk.push(null);
           const frontCells = chunk.map(w => w
-            ? `<div style="border:1px dashed #94a3b8;padding:16px;display:flex;flex-direction:column;justify-content:center;align-items:center;height:140px"><div style="font-size:22px;font-weight:700">${escapeHtml(w.word)}</div><div style="font-family:monospace;color:#64748b">${escapeHtml(w.phonetic || '')}</div></div>`
-            : `<div style="border:1px dashed #e2e8f0;height:140px"></div>`).join('');
+            ? `<div class="card-cell" style="align-items:center;text-align:center"><div style="font-size:22px;font-weight:700">${escapeHtml(w.word)}</div><div style="font-family:monospace;color:#64748b;margin-top:4px">${escapeHtml(w.phonetic || '')}</div></div>`
+            : `<div class="card-cell" style="border-color:#e2e8f0"></div>`).join('');
           const backRows = [];
           for (let r = 0; r < rowsPerPage; r++) {
             const rowItems = chunk.slice(r * cols, r * cols + cols);
             if (layout === 'duplex_mirror') rowItems.reverse();
             backRows.push(...rowItems.map(w => w
-              ? `<div style="border:1px dashed #94a3b8;padding:12px;display:flex;flex-direction:column;justify-content:center;height:140px"><div style="font-weight:700">${escapeHtml((w.meanings || []).map(m => `${m.partOfSpeech} ${m.definition}`).join('；'))}</div><div style="font-size:11px;color:#475569;margin-top:4px">${escapeHtml(w.meanings?.[0]?.exampleEn || '')}</div></div>`
-              : `<div style="border:1px dashed #e2e8f0;height:140px"></div>`));
+              ? `<div class="card-cell"><div style="font-weight:700;font-size:14px">${escapeHtml((w.meanings || []).map(m => `${m.partOfSpeech} ${m.definition}`).join('；'))}</div><div style="font-size:11px;color:#475569;margin-top:6px">${escapeHtml(w.meanings?.[0]?.exampleEn || '')}</div></div>`
+              : `<div class="card-cell" style="border-color:#e2e8f0"></div>`));
           }
-          pages.push(`<div style="page-break-after:always"><div style="font-size:11px;color:#64748b;margin-bottom:6px">正面（單字）</div><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">${frontCells}</div></div>`);
-          pages.push(`<div style="page-break-after:always"><div style="font-size:11px;color:#64748b;margin-bottom:6px">背面（${layout === 'duplex_mirror' ? '鏡像對齊' : '直接對齊'}中文釋義）</div><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">${backRows.join('')}</div></div>`);
+          pages.push(`<div class="card-page"><div style="font-size:11px;color:#64748b;margin-bottom:4mm">正面（單字）</div><div class="card-grid">${frontCells}</div></div>`);
+          pages.push(`<div class="card-page"><div style="font-size:11px;color:#64748b;margin-bottom:4mm">背面（${layout === 'duplex_mirror' ? '鏡像對齊' : '直接對齊'}中文釋義）</div><div class="card-grid">${backRows.join('')}</div></div>`);
         }
         bodyHtml = pages.join('');
       }
       const win = window.open('', '_blank');
       if (!win) return showToast('請允許彈出視窗以列印字卡', 'warning');
-      win.document.write(`<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><title>字卡列印</title><style>@page{size:A4;margin:10mm}*{box-sizing:border-box}body{font-family:"Noto Sans TC",sans-serif;padding:0;margin:0}</style></head><body>${bodyHtml}<script>window.print();<\/script></body></html>`);
+      win.document.write(`<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><title>字卡列印</title><style>@page{size:A4;margin:10mm}*{box-sizing:border-box}body{font-family:"Noto Sans TC",sans-serif;padding:0;margin:0}.card-page{page-break-after:always;height:270mm;display:flex;flex-direction:column}.card-grid{display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(4,1fr);gap:6mm;flex:1}.card-cell{border:1px dashed #94a3b8;padding:12px;display:flex;flex-direction:column;justify-content:center;overflow:hidden}</style></head><body>${bodyHtml}<script>window.print();<\/script></body></html>`);
       win.document.close();
     }
 
@@ -3348,9 +3353,10 @@ service cloud.firestore {
       const intervalSec = Math.max(1, parseInt(document.getElementById('audioExamInterval')?.value, 10) || 4);
       const repeatCount = Math.max(1, parseInt(document.getElementById('audioExamRepeat')?.value, 10) || 2);
       const accent = document.getElementById('audioExamAccent')?.value || 'en-US';
+      const runToken = (startAudioExam._token = (startAudioExam._token || 0) + 1);
       let idx = 0, rep = 0;
       const step = () => {
-        if (audioExamStopFlag || idx >= pool.length) {
+        if (audioExamStopFlag || runToken !== startAudioExam._token || idx >= pool.length) {
           document.getElementById('audioExamCurrentStatus').textContent = '聽力測驗播報完成！';
           return;
         }
@@ -3365,7 +3371,7 @@ service cloud.firestore {
           const pick = (cachedVoices.length ? cachedVoices : window.speechSynthesis.getVoices()).find(v => (v.lang || '').toLowerCase().startsWith('en'));
           if (pick) u.voice = pick;
           const next = () => {
-            if (audioExamStopFlag) return;
+            if (audioExamStopFlag || runToken !== startAudioExam._token) return;
             rep++;
             if (rep >= repeatCount) { rep = 0; idx++; }
             audioExamTimer = setTimeout(step, intervalSec * 1000);
