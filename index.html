@@ -46,7 +46,7 @@
     }
     .flashcard-inner.is-flipped { transform: rotateY(180deg); }
     .flashcard-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-    .flashcard-back { transform: rotateY(180deg); max-height: 460px; }
+    .flashcard-back { transform: rotateY(180deg); height: 460px; max-height: 460px; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
     .animate-fade-in { animation: fadeIn 0.28s ease-out forwards; }
 
@@ -977,7 +977,6 @@ service cloud.firestore {
               <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
               <option value="gemini-2.5-flash">gemini-2.5-flash</option>
               <option value="gemini-3.8-flash">gemini-3.8-flash</option>
-              <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
             </select>
           </div>
           <div>
@@ -1405,7 +1404,7 @@ service cloud.firestore {
   </script>
 
   <script>
-    const ALLOWED_MODELS = ['gemini-3.5-flash-lite', 'gemini-2.5-flash', 'gemini-3.8-flash', 'gemini-2.5-flash-lite'];
+    const ALLOWED_MODELS = ['gemini-3.5-flash-lite', 'gemini-2.5-flash', 'gemini-3.8-flash'];
     const TW_LEVEL_ORDER = ['國小', '國中', '高中', '大學進階', '未分級'];
     const GEPT_LEVEL_ORDER = ['GEPT 初級', 'GEPT 中級', 'GEPT 中高級', 'GEPT 高級', '未分級'];
     const MEANING_PALETTE = [
@@ -1607,15 +1606,14 @@ service cloud.firestore {
       if (!user || !window.firebaseBridge?.enabled) return;
       try { const safeSettings = { ...settings, apiKey: '' }; await window.firebaseBridge.saveUserBundle(user.uid, { words, stats, model: settings.model, dailyGoal: settings.dailyGoal, settings: safeSettings }); } catch {}
     }
-    function persistAll() {
+    async function persistAll() {
       saveLocalAccount();
-      syncToCloud();
-      syncLeaderboardEntry().then((res) => {
-        if (window.firebaseBridge?.currentUser && res && res.ok === false) {
-          showToast(`排行榜同步失敗：${res.error}`, 'warning');
-        }
-      });
       updateAllViews();
+      await syncToCloud();
+      const res = await syncLeaderboardEntry();
+      if (window.firebaseBridge?.currentUser && res && res.ok === false) {
+        showToast(`排行榜同步失敗：${res.error}`, 'warning');
+      }
     }
 
     function updateAllViews() {
@@ -1700,6 +1698,11 @@ service cloud.firestore {
       }));
       document.querySelectorAll('.practice-mode-btn').forEach(btn => btn.addEventListener('click', () => switchPracticeMode(btn.dataset.mode)));
       document.querySelectorAll('.dict-mode-btn').forEach(btn => btn.addEventListener('click', () => setDictationMode(btn.dataset.dictMode)));
+      document.getElementById('examWordChecklist').addEventListener('change', (e) => {
+        const cb = e.target.closest('.exam-word-checkbox');
+        if (!cb) return;
+        toggleExamWord(cb.dataset.examId, cb.checked);
+      });
       document.getElementById('wordListContainer').addEventListener('click', (e) => {
         const btn = e.target.closest('[data-action]');
         if (!btn) return;
@@ -1944,7 +1947,7 @@ service cloud.firestore {
         const checked = examSelectedIds.has(w.id) ? 'checked' : '';
         const def = w.meanings?.[0]?.definition || '';
         return `<label class="flex items-start gap-2 p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-stone-200/70 dark:border-slate-700 cursor-pointer text-xs">
-          <input type="checkbox" ${checked} onchange="toggleExamWord('${escapeHtml(w.id)}', this.checked)" class="mt-0.5" />
+          <input type="checkbox" ${checked} data-exam-id="${escapeHtml(w.id)}" class="mt-0.5 exam-word-checkbox" />
           <div class="min-w-0 flex-1">
             <div class="font-bold truncate">${escapeHtml(w.word)}</div>
             <div class="text-stone-400 truncate">${escapeHtml(def)}</div>
@@ -2059,7 +2062,7 @@ service cloud.firestore {
             } else if (clozeMode === 'meaning') {
               prompt = `【${m0.definition || ''}】 ________________`;
             } else {
-              prompt = m0.exampleEn && esc ? m0.exampleEn.replace(new RegExp(esc, 'gi'), '________') : `________ (${m0.definition || ''})`;
+              prompt = m0.exampleEn && esc ? m0.exampleEn.replace(new RegExp(`\\b${esc}\\b`, 'gi'), '________') : `________ (${m0.definition || ''})`;
             }
             const zh = showHints && m0.exampleZh ? `<div style="color:#64748b;font-size:0.9em">譯：${escapeHtml(m0.exampleZh)}</div>` : '';
             return `<li style="margin-bottom:10px">${escapeHtml(prompt)}${zh}</li>`;
@@ -2154,7 +2157,7 @@ service cloud.firestore {
     }
 
     function exportData(fromReminder = false) {
-      const blob = new Blob([JSON.stringify({ version: 14, exportedAt: new Date().toISOString(), words, stats, settings: { dailyGoal: settings.dailyGoal, model: settings.model } }, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify({ version: 15, exportedAt: new Date().toISOString(), words, stats, settings: { dailyGoal: settings.dailyGoal, model: settings.model } }, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `Alibuda單字備份_${getTodayStr()}.json`; a.click(); URL.revokeObjectURL(url);
       settings.lastBackupDate = getTodayStr(); settings.wordsSinceBackup = 0; persistAll();
       if (fromReminder) showToast('已完成備份！', 'success');
@@ -2416,6 +2419,7 @@ service cloud.firestore {
       const target = mode === 'fc' ? currentFcWord?.word : currentSpellingWord?.word;
       const outEl = document.getElementById(mode === 'fc' ? 'fcSpeechResult' : 'spellingSpeechResult');
       if (!SR || !target) return showToast('此瀏覽器不支援麥克風辨識', 'warning');
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       const rec = new SR(); rec.lang = settings.accent || 'en-US';
       outEl.textContent = '聆聽中...';
       rec.onresult = (ev) => {
@@ -2467,7 +2471,7 @@ service cloud.firestore {
     function updateStatsUI() {
       const total = words.length, wrong = words.filter(w => (w.wrongCount || 0) > 0).length, boss = words.filter(w => w.isBoss).length;
       const decay = words.filter(w => getDecayStatus(w).urgent).length, mastered = getMasteredWords().length;
-      const done = stats.dailyHistory[getTodayStr()] || 0, goal = settings.dailyGoal || 10;
+      const done = Number(stats.dailyHistory?.[getTodayStr()] || 0), goal = settings.dailyGoal || 10;
       document.getElementById('statTotal').textContent = total;
       document.getElementById('statWrong').textContent = wrong;
       document.getElementById('statDecay').textContent = decay;
@@ -2938,8 +2942,9 @@ service cloud.firestore {
     async function syncLeaderboardEntry() {
       const user = window.firebaseBridge?.currentUser, vocabCount = words.length, streak = Number(stats.streak || 0);
       stats.tier = resolveTier({ streakDays: Math.max(streak, stats.bestStreak || 0), vocabCount, tier: stats.tier });
+      const nick = (stats.nickname || '').trim() || user?.displayName || (user?.email ? user.email.split('@')[0] : '本機學員');
       const entry = {
-        id: user ? user.uid : 'guest_local', nickname: getDefaultNickname(), tier: stats.tier, vocabCount,
+        id: user ? user.uid : 'guest_local', nickname: nick.slice(0, 20), tier: stats.tier, vocabCount,
         score: Number(stats.score || 0), weekScore: Number(stats.weeklyHistory?.[getWeekKey()] || 0), monthScore: Number(stats.monthlyHistory?.[getMonthKey()] || 0),
         streak, totalPractices: Number(stats.totalPractices || 0)
       };
@@ -3370,12 +3375,16 @@ service cloud.firestore {
           u.rate = settings.rate || 1;
           const pick = (cachedVoices.length ? cachedVoices : window.speechSynthesis.getVoices()).find(v => (v.lang || '').toLowerCase().startsWith('en'));
           if (pick) u.voice = pick;
+          let advanced = false;
           const next = () => {
-            if (audioExamStopFlag || runToken !== startAudioExam._token) return;
+            if (advanced || audioExamStopFlag || runToken !== startAudioExam._token) return;
+            advanced = true;
+            clearTimeout(safetyTimer);
             rep++;
             if (rep >= repeatCount) { rep = 0; idx++; }
             audioExamTimer = setTimeout(step, intervalSec * 1000);
           };
+          const safetyTimer = setTimeout(next, Math.max(3500, w.word.length * 350 + 2000));
           u.onend = next;
           u.onerror = next;
           window.speechSynthesis.speak(u);
